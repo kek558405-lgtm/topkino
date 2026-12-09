@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- Название и описание -->
     <title>TopKino — Лучшие фильмы и сериалы</title>
     <meta name="description" content="Каталог лучших фильмов и сериалов с рейтингами, актерами и трейлерами. Смотрите новинки кино онлайн.">
     
-    <!-- Иконка сайта (Favicon) -->
     <link rel="icon" type="image/png" href="favicon.png">
-    
-    <!-- Верификация Admitad (Mitgo) -->
     <meta name="mitgo-verification" content="6a21cdf4-1e7c-4afb-bf7f-a2909fc277fe" />
 
-    <!-- Разметка для поисковиков (Schema.org) -->
+    <!-- Подключаем современный шрифт -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -25,79 +25,290 @@
     </script>
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background: #0f0f0f; color: #e0e0e0; padding: 20px; }
-        .container { max-width: 1300px; margin: 0 auto; }
-        header { text-align: center; margin-bottom: 20px; }
-        h1 { font-size: 2.2rem; background: linear-gradient(90deg, #01b4e4, #90cea1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; cursor: pointer; display: inline-block; }
-        h1:hover { opacity: 0.85; }
+        :root {
+            --bg-color: #0a0a0c;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            --accent-color: #e50914; /* Красный акцент, как у Netflix */
+            --accent-hover: #f40612;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-blur: 12px;
+        }
 
-        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { background: #1e1e1e; border: 1px solid #333; color: #aaa; padding: 10px 28px; border-radius: 50px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.2s; }
-        .tab-btn.active { background: #01b4e4; color: #fff; border-color: #01b4e4; }
-        .tab-btn:hover:not(.active) { border-color: #01b4e4; color: #01b4e4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, rgba(229, 9, 20, 0.1), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(1, 180, 228, 0.05), transparent 40%);
+            background-attachment: fixed;
+            padding: 20px; 
+        }
 
-        .toolbar { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-        .toolbar input, .toolbar select { background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 0.95rem; outline: none; cursor: pointer; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Шапка */
+        header { text-align: center; margin-bottom: 40px; padding-top: 20px; }
+        h1 { 
+            font-size: 2.8rem; 
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, #fff, #a1a1aa); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            cursor: pointer; 
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: opacity 0.3s;
+        }
+        h1:hover { opacity: 0.8; }
+        h1 span { color: var(--accent-color); -webkit-text-fill-color: var(--accent-color); font-size: 2.2rem; }
+
+        /* Вкладки */
+        .tabs { 
+            display: flex; 
+            justify-content: center; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+        .tab-btn { 
+            background: var(--surface-color); 
+            border: 1px solid var(--border-color); 
+            color: var(--text-muted); 
+            padding: 12px 32px; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: 600; 
+            backdrop-filter: blur(var(--glass-blur));
+            transition: all 0.3s ease; 
+        }
+        .tab-btn.active { 
+            background: var(--text-main); 
+            color: var(--bg-color); 
+            border-color: var(--text-main);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+        .tab-btn:hover:not(.active) { 
+            background: var(--surface-hover);
+            color: var(--text-main);
+        }
+
+        /* Панель управления */
+        .toolbar { 
+            display: flex; 
+            gap: 12px; 
+            justify-content: center; 
+            margin-bottom: 40px; 
+            flex-wrap: wrap; 
+            padding: 20px;
+            background: var(--surface-color);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .toolbar input, .toolbar select { 
+            background: rgba(0,0,0,0.4); 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+            padding: 12px 20px; 
+            border-radius: 12px; 
+            font-size: 0.95rem; 
+            outline: none; 
+            transition: border 0.3s;
+        }
         .toolbar input { flex: 1 1 200px; max-width: 300px; cursor: text; }
-        .toolbar input:focus, .toolbar select:focus { border-color: #01b4e4; }
+        .toolbar input:focus, .toolbar select:focus { border-color: var(--accent-color); }
         
-        .toolbar button { background: #01b4e4; color: #fff; border: none; padding: 12px 25px; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
-        .toolbar button:hover { background: #0099c4; }
-        .toolbar button:disabled { background: #444; color: #888; cursor: not-allowed; }
+        .toolbar button { 
+            background: var(--accent-color); 
+            color: #fff; 
+            border: none; 
+            padding: 12px 25px; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+        }
+        .toolbar button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .toolbar button:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
         
-        #randomBtn { background: #f5c518; color: #000; border: 1px solid #f5c518; }
-        #randomBtn:hover { background: #ffaa00; }
+        #randomBtn { 
+            background: transparent; 
+            border: 1px solid var(--text-main); 
+            color: var(--text-main);
+        }
+        #randomBtn:hover { background: var(--text-main); color: var(--bg-color); }
 
-        .status { text-align: center; margin-bottom: 20px; color: #888; min-height: 24px; }
-        .status.error { color: #ff6b6b; }
+        .status { text-align: center; margin-bottom: 20px; color: var(--text-muted); min-height: 24px; font-size: 0.95rem; }
+        .status.error { color: #ff4757; }
 
-        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-        .movie-card { background: #1a1a1a; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; cursor: pointer; }
-        .movie-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(1, 180, 228, 0.15); border-color: #01b4e4; }
-        .poster-wrapper { position: relative; aspect-ratio: 2/3; background: #252525; overflow: hidden; }
-        .poster-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .poster-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700; color: #555; background: linear-gradient(135deg, #2a2a2a, #1a1a1a); }
-        .rating-badge { position: absolute; top: 10px; right: 10px; background: #01b4e4; color: #fff; font-weight: 700; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; }
-        .movie-info { padding: 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-        .movie-title { font-size: 1rem; font-weight: 600; color: #fff; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .movie-year { color: #888; font-size: 0.9rem; }
+        /* Сетка карточек */
+        .movie-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+            gap: 24px; 
+        }
+        .movie-card { 
+            background: var(--surface-color); 
+            border-radius: 16px; 
+            overflow: hidden; 
+            border: 1px solid var(--border-color); 
+            transition: all 0.3s ease; 
+            display: flex; 
+            flex-direction: column; 
+            cursor: pointer; 
+            position: relative;
+        }
+        .movie-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4); 
+            border-color: rgba(255,255,255,0.3);
+        }
+        
+        .poster-wrapper { position: relative; aspect-ratio: 2/3; background: #1a1a1a; overflow: hidden; }
+        .poster-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+        .movie-card:hover .poster-wrapper img { transform: scale(1.05); }
+        
+        .poster-placeholder { 
+            width: 100%; height: 100%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 3rem; font-weight: 700; color: rgba(255,255,255,0.1); 
+            background: linear-gradient(135deg, #1f1f23, #0a0a0c); 
+        }
+        
+        .rating-badge { 
+            position: absolute; 
+            top: 12px; 
+            right: 12px; 
+            background: rgba(0,0,0,0.7); 
+            backdrop-filter: blur(4px);
+            color: #fff; 
+            font-weight: 700; 
+            padding: 6px 10px; 
+            border-radius: 8px; 
+            font-size: 0.85rem; 
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .rating-badge.high { color: #2ecc71; border-color: rgba(46, 204, 113, 0.3); }
 
-        #detailsView { display: none; }
-        .details-back { display: inline-block; margin-bottom: 20px; color: #01b4e4; cursor: pointer; font-size: 1rem; }
-        .details-back:hover { text-decoration: underline; }
-        .details-header { display: flex; gap: 30px; flex-wrap: wrap; margin-bottom: 30px; }
-        .details-poster { flex: 0 0 300px; }
-        .details-poster img { width: 100%; border-radius: 12px; display: block; }
-        .details-info { flex: 1; min-width: 280px; }
-        .details-info h2 { font-size: 2rem; margin-bottom: 10px; color: #fff; }
-        .details-meta { color: #aaa; margin-bottom: 20px; font-size: 1.1rem; }
-        .details-overview { line-height: 1.7; color: #ccc; margin-bottom: 25px; }
+        .movie-info { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .movie-title { 
+            font-size: 1rem; 
+            font-weight: 600; 
+            color: var(--text-main); 
+            line-height: 1.4; 
+            display: -webkit-box; 
+            -webkit-line-clamp: 2; 
+            -webkit-box-orient: vertical; 
+            overflow: hidden; 
+        }
+        .movie-year { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
 
-        .trailer-section { margin-bottom: 30px; }
-        .trailer-section h3 { font-size: 1.4rem; margin-bottom: 15px; color: #01b4e4; }
-        .trailer-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; max-width: 800px; }
+        /* Страница деталей */
+        #detailsView { display: none; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .details-back { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 5px; 
+            margin-bottom: 30px; 
+            color: var(--text-muted); 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .details-back:hover { color: var(--text-main); }
+        
+        .details-header { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 40px; }
+        .details-poster { flex: 0 0 320px; }
+        .details-poster img { width: 100%; border-radius: 16px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .details-info { flex: 1; min-width: 280px; display: flex; flex-direction: column; justify-content: center; }
+        .details-info h2 { font-size: 2.8rem; margin-bottom: 15px; color: var(--text-main); font-weight: 700; line-height: 1.2; }
+        .details-meta { 
+            color: var(--text-muted); 
+            margin-bottom: 25px; 
+            font-size: 1.1rem; 
+            display: flex; 
+            gap: 15px; 
+            align-items: center;
+        }
+        .details-meta span.rating { color: var(--accent-color); font-weight: 700; background: rgba(229, 9, 20, 0.1); padding: 4px 10px; border-radius: 8px; }
+        .details-overview { line-height: 1.8; color: #d1d1d6; margin-bottom: 30px; font-size: 1.05rem; max-width: 800px; }
+
+        /* Трейлер */
+        .trailer-section { margin-bottom: 40px; }
+        .trailer-section h3 { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); border-left: 4px solid var(--accent-color); padding-left: 15px; }
+        .trailer-wrapper { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            border-radius: 16px; 
+            background: #000; 
+            max-width: 900px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
         .trailer-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 
-        .cast-title { font-size: 1.4rem; margin-bottom: 15px; color: #01b4e4; }
-        .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; }
-        .cast-card { background: #1a1a1a; border-radius: 8px; overflow: hidden; text-align: center; border: 1px solid #2a2a2a; }
-        .cast-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #252525; }
-        .cast-name { padding: 8px; font-size: 0.85rem; color: #ddd; }
-        .cast-role { padding: 0 8px 8px; font-size: 0.75rem; color: #888; }
+        /* Актёры */
+        .cast-title { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); border-left: 4px solid var(--accent-color); padding-left: 15px; }
+        .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px; }
+        .cast-card { 
+            background: var(--surface-color); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            text-align: center; 
+            border: 1px solid var(--border-color); 
+            transition: transform 0.3s;
+        }
+        .cast-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
+        .cast-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #1a1a1a; }
+        .cast-placeholder { aspect-ratio: 2/3; background: #1a1a1a; display: flex; align-items: center; justify-content: center; color: #444; font-size: 2rem; }
+        .cast-name { padding: 12px 10px 4px; font-size: 0.9rem; color: var(--text-main); font-weight: 600; }
+        .cast-role { padding: 0 10px 12px; font-size: 0.8rem; color: var(--text-muted); }
 
-        .loader { text-align: center; padding: 40px; color: #01b4e4; font-size: 1.2rem; display: none; }
-        .no-results { text-align: center; padding: 60px 20px; color: #666; grid-column: 1 / -1; }
-        #infiniteLoader { text-align: center; padding: 30px; color: #01b4e4; display: none; }
+        /* Загрузка и ошибки */
+        .loader { text-align: center; padding: 60px; color: var(--accent-color); font-size: 1.2rem; display: none; font-weight: 500; }
+        .no-results { text-align: center; padding: 80px 20px; color: var(--text-muted); grid-column: 1 / -1; font-size: 1.2rem; }
+        #infiniteLoader { text-align: center; padding: 40px; color: var(--accent-color); display: none; font-weight: 500;}
 
-        footer { text-align: center; margin-top: 50px; padding: 20px; color: #555; font-size: 0.85rem; border-top: 1px solid #222; }
-        footer a { color: #01b4e4; text-decoration: none; }
+        footer { 
+            text-align: center; 
+            margin-top: 80px; 
+            padding: 30px; 
+            color: var(--text-muted); 
+            font-size: 0.85rem; 
+            border-top: 1px solid var(--border-color); 
+        }
+        footer a { color: var(--text-main); text-decoration: none; font-weight: 600; }
+        footer a:hover { color: var(--accent-color); }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .details-info h2 { font-size: 2rem; }
+            .details-poster { flex: 0 0 100%; max-width: 300px; margin: 0 auto; }
+            .toolbar { padding: 15px; }
+            .toolbar input, .toolbar select, .toolbar button { width: 100%; max-width: 100%; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1 id="homeLink">🎬 TopKino</h1>
+            <h1 id="homeLink"><span>🎬</span> TopKino</h1>
         </header>
 
         <div id="mainView">
@@ -107,7 +318,7 @@
             </div>
 
             <div class="toolbar">
-                <input type="text" id="searchInput" placeholder="Поиск...">
+                <input type="text" id="searchInput" placeholder="Поиск фильмов и сериалов...">
                 <select id="genreSelect">
                     <option value="">Все жанры</option>
                 </select>
@@ -118,17 +329,17 @@
                     <option value="primary_release_date.asc">Старые</option>
                 </select>
                 <button id="searchBtn">Искать</button>
-                <button id="randomBtn">🎲 Случайный фильм</button>
+                <button id="randomBtn">🎲 Случайный</button>
             </div>
 
             <div class="status" id="status">Загрузка...</div>
-            <div class="loader" id="loader">⏳ Загружаю...</div>
+            <div class="loader" id="loader">⏳ Загружаю данные...</div>
             <div class="movie-grid" id="movieGrid"></div>
             <div id="infiniteLoader">⏳ Загружаю ещё...</div>
         </div>
 
         <div id="detailsView">
-            <div class="details-back" id="backBtn">← Назад</div>
+            <div class="details-back" id="backBtn">← Назад к каталогу</div>
             <div id="detailsContent"></div>
         </div>
 
@@ -141,6 +352,7 @@
     <script>
         const TMDB_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MDgxMDQ4NjA3MjMzNjg1ZjQzMDkzMDVkZWVjYzQzOCIsIm5iZiI6MTc5NjgxNjMzMC4wMzksInN1YiI6IjZiMTkzZGNhYzRkNGM5MTEzZWNmYTdiNCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.THV4dscR38ojwxWqLE2IccJoZXkm7g3I1fZaE5qWuTo';
         const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+        const IMG_ACTOR = 'https://image.tmdb.org/t/p/w185';
 
         const grid = document.getElementById('movieGrid');
         const statusEl = document.getElementById('status');
@@ -174,31 +386,22 @@
             try {
                 const movieGenres = await fetchTMDB('/genre/movie/list', 'language=ru-RU');
                 const tvGenres = await fetchTMDB('/genre/tv/list', 'language=ru-RU');
-                
-                window.allGenres = {
-                    movie: movieGenres.genres,
-                    tv: tvGenres.genres
-                };
+                window.allGenres = { movie: movieGenres.genres, tv: tvGenres.genres };
                 updateGenreSelect();
-            } catch (e) {
-                console.error('Ошибка загрузки жанров:', e);
-            }
+            } catch (e) { console.error('Ошибка загрузки жанров:', e); }
         }
 
         function updateGenreSelect() {
             if (!window.allGenres) return;
             const currentList = currentMedia === 'tv' ? window.allGenres.tv : window.allGenres.movie;
-            
             genreSelect.innerHTML = '<option value="">Все жанры</option>';
-            currentList.forEach(g => {
-                genreSelect.innerHTML += `<option value="${g.id}">${g.name}</option>`;
-            });
+            currentList.forEach(g => { genreSelect.innerHTML += `<option value="${g.id}">${g.name}</option>`; });
             genreSelect.value = '';
         }
 
         function renderMovies(items, append = false) {
             if (!items || items.length === 0) {
-                if (!append) grid.innerHTML = `<div class="no-results">😕 Ничего не найдено.</div>`;
+                if (!append) grid.innerHTML = `<div class="no-results">😕 По вашему запросу ничего не найдено.</div>`;
                 return;
             }
             const html = items.map(item => {
@@ -209,12 +412,14 @@
                 const rating = item.vote_average ? item.vote_average.toFixed(1) : '—';
                 const poster = item.poster_path ? `${IMG_BASE}${item.poster_path}` : null;
                 const initials = (title || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+                const isHighRating = rating >= 7.5 ? 'high' : '';
+                
                 return `
                     <div class="movie-card" data-id="${item.id}" data-media="${currentMedia}">
                         <div class="poster-wrapper">
                             ${poster ? `<img src="${poster}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
                             <div class="poster-placeholder" style="${poster ? 'display:none;' : 'display:flex;'}">${initials}</div>
-                            <span class="rating-badge">${rating}</span>
+                            <span class="rating-badge ${isHighRating}">★ ${rating}</span>
                         </div>
                         <div class="movie-info">
                             <div class="movie-title">${title || 'Без названия'}</div>
@@ -384,7 +589,7 @@
                             </div>
                         </div>`;
                 } else {
-                    trailerHtml = `<div class="trailer-section"><h3>Трейлер</h3><p style="color:#666;">Видео не найдено.</p></div>`;
+                    trailerHtml = `<div class="trailer-section"><h3>Трейлер</h3><p style="color:var(--text-muted);">Видео не найдено.</p></div>`;
                 }
 
                 let castHtml = '';
@@ -393,10 +598,10 @@
                         <h3 class="cast-title">Актёры</h3>
                         <div class="cast-grid">
                             ${cast.map(a => {
-                                const img = a.profile_path ? `https://image.tmdb.org/t/p/w185${a.profile_path}` : null;
+                                const img = a.profile_path ? `${IMG_ACTOR}${a.profile_path}` : null;
                                 const role = isTV ? (a.roles?.[0]?.character || '') : (a.character || '');
                                 return `<div class="cast-card">
-                                    ${img ? `<img src="${img}" alt="${a.name}" loading="lazy">` : `<div style="aspect-ratio:2/3;background:#252525;display:flex;align-items:center;justify-content:center;color:#555;">?</div>`}
+                                    ${img ? `<img src="${img}" alt="${a.name}" loading="lazy">` : `<div class="cast-placeholder">?</div>`}
                                     <div class="cast-name">${a.name}</div>
                                     <div class="cast-role">${role}</div>
                                 </div>`;
@@ -406,10 +611,13 @@
 
                 detailsContent.innerHTML = `
                     <div class="details-header">
-                        <div class="details-poster">${poster ? `<img src="${poster}" alt="${title}">` : '<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:4rem;">?</div>'}</div>
+                        <div class="details-poster">${poster ? `<img src="${poster}" alt="${title}">` : '<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:4rem;border-radius:16px;">?</div>'}</div>
                         <div class="details-info">
                             <h2>${title}</h2>
-                            <div class="details-meta">${year} • Рейтинг TMDB: ${rating}</div>
+                            <div class="details-meta">
+                                <span>${year}</span>
+                                <span class="rating">★ ${rating}</span>
+                            </div>
                             <div class="details-overview">${overview}</div>
                         </div>
                     </div>
@@ -433,7 +641,7 @@
             currentMedia = 'movie';
             tabBtns.forEach(b => b.classList.remove('active'));
             document.querySelector('.tab-btn[data-tab="movies"]').classList.add('active');
-            randomBtn.textContent = '🎲 Случайный фильм';
+            randomBtn.textContent = '🎲 Случайный';
             updateGenreSelect();
 
             detailsView.style.display = 'none';
@@ -462,9 +670,7 @@
                 tabBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentMedia = btn.dataset.tab === 'tv' ? 'tv' : 'movie';
-                
-                randomBtn.textContent = currentMedia === 'tv' ? '🎲 Случайный сериал' : '🎲 Случайный фильм';
-                
+                randomBtn.textContent = currentMedia === 'tv' ? '🎲 Случайный сериал' : '🎲 Случайный';
                 updateGenreSelect();
                 currentPage = 1;
                 if (searchInput.value.trim()) {
@@ -489,16 +695,4 @@
             loadItems(1, false);
         });
 
-        randomBtn.addEventListener('click', getRandomItem);
-        searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
-        homeLink.addEventListener('click', goHome);
-        backBtn.addEventListener('click', goHome);
-
-        window.addEventListener('load', async () => {
-            await loadGenres();
-            loadItems(1, false);
-            setupInfiniteScroll();
-        });
-    </script>
-</body>
-</html>
+        randomBtn.addEventListener('click', get
