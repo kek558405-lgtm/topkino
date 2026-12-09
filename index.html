@@ -17,15 +17,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "TopKino",
-      "url": "https://topkinoo.localhost.cc/"
-    }
-    </script>
-
     <style>
         :root {
             --bg-color: #0a0a0c;
@@ -159,9 +150,24 @@
         
         .details-info { flex: 1; min-width: 280px; display: flex; flex-direction: column; justify-content: center; }
         .details-info h2 { font-size: 2.8rem; margin-bottom: 15px; color: var(--text-main); font-weight: 700; line-height: 1.2; }
-        .details-meta { color: var(--text-muted); margin-bottom: 25px; font-size: 1.1rem; display: flex; gap: 15px; align-items: center; }
+        
+        .details-meta { color: var(--text-muted); margin-bottom: 20px; font-size: 1.05rem; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;}
         .details-meta span.rating { color: var(--accent-color); font-weight: 700; background: rgba(229, 9, 20, 0.1); padding: 4px 10px; border-radius: 8px; }
+        
+        /* Блок с доп. инфой */
+        .extra-info { margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px; color: #d1d1d6; font-size: 1rem; }
+        .extra-info b { color: var(--text-main); }
+        
         .details-overview { line-height: 1.8; color: #d1d1d6; margin-bottom: 30px; font-size: 1.05rem; max-width: 800px; }
+
+        /* Кнопка TMDB */
+        .tmdb-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #01b4e4; color: #fff; text-decoration: none; font-weight: 600;
+            padding: 14px 30px; border-radius: 12px; font-size: 1rem; transition: background 0.3s;
+            margin-bottom: 40px; width: fit-content;
+        }
+        .tmdb-btn:hover { background: #0099c4; }
 
         .trailer-section { margin-bottom: 40px; }
         .trailer-section h3 { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); border-left: 4px solid var(--accent-color); padding-left: 15px; }
@@ -192,6 +198,7 @@
             .details-poster { flex: 0 0 100%; max-width: 300px; margin: 0 auto; }
             .toolbar { padding: 15px; }
             .toolbar input, .toolbar select, .toolbar button { width: 100%; max-width: 100%; }
+            .tmdb-btn { width: 100%; }
         }
     </style>
 </head>
@@ -200,7 +207,7 @@
         <header>
             <!-- Иконка вместо смайлика -->
             <h1 id="homeLink">
-                <img src="favicon.png" alt="TopKino Logo" class="header-icon" onerror="this.style.display='none'">
+                <img src="favicon.png" alt="TopKino" class="header-icon" onerror="this.style.display='none'">
                 TopKino
             </h1>
         </header>
@@ -447,10 +454,11 @@
 
             try {
                 let data;
+                // Добавляем credits, videos, а также releases и keywords (для режиссера и страны)
                 if (mediaType === 'tv') {
-                    data = await fetchTMDB(`/tv/${id}`, 'language=ru-RU&append_to_response=aggregate_credits,videos');
+                    data = await fetchTMDB(`/tv/${id}`, 'language=ru-RU&append_to_response=aggregate_credits,videos,content_ratings');
                 } else {
-                    data = await fetchTMDB(`/movie/${id}`, 'language=ru-RU&append_to_response=credits,videos');
+                    data = await fetchTMDB(`/movie/${id}`, 'language=ru-RU&append_to_response=credits,videos,release_dates');
                 }
 
                 const isTV = mediaType === 'tv';
@@ -460,6 +468,23 @@
                 const rating = data.vote_average ? data.vote_average.toFixed(1) : '—';
                 const overview = data.overview || 'Описание отсутствует.';
                 const poster = data.poster_path ? `${IMG_BASE}${data.poster_path}` : null;
+                
+                // Сбор жанров
+                const genres = data.genres ? data.genres.map(g => g.name).join(', ') : 'Не указаны';
+                
+                // Сбор стран
+                const countries = data.production_countries && data.production_countries.length > 0 
+                    ? data.production_countries.map(c => c.name).join(', ') 
+                    : 'Не указана';
+
+                // Поиск режиссера (для фильмов - в credits.crew, для сериалов - в aggregate_credits.crew или создателях)
+                let director = 'Не указан';
+                if (!isTV && data.credits && data.credits.crew) {
+                    const dir = data.credits.crew.find(c => c.job === 'Director');
+                    if (dir) director = dir.name;
+                } else if (isTV && data.created_by && data.created_by.length > 0) {
+                    director = data.created_by.map(c => c.name).join(', ');
+                }
 
                 let cast = [];
                 if (isTV && data.aggregate_credits) cast = data.aggregate_credits.cast.slice(0, 15);
@@ -482,8 +507,6 @@
                                 <iframe src="https://www.youtube.com/embed/${trailer.key}" allowfullscreen loading="lazy"></iframe>
                             </div>
                         </div>`;
-                } else {
-                    trailerHtml = `<div class="trailer-section"><h3>Трейлер</h3><p style="color:var(--text-muted);">Видео не найдено.</p></div>`;
                 }
 
                 let castHtml = '';
@@ -503,6 +526,8 @@
                         </div>`;
                 }
 
+                const tmdbLink = `https://www.themoviedb.org/${isTV ? 'tv' : 'movie'}/${id}?language=ru-RU`;
+
                 detailsContent.innerHTML = `
                     <div class="details-header">
                         <div class="details-poster">${poster ? `<img src="${poster}" alt="${title}">` : '<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:4rem;border-radius:16px;">?</div>'}</div>
@@ -512,7 +537,13 @@
                                 <span>${year}</span>
                                 <span class="rating">★ ${rating}</span>
                             </div>
+                            <div class="extra-info">
+                                <span><b>Жанр:</b> ${genres}</span>
+                                <span><b>Страна:</b> ${countries}</span>
+                                <span><b>${isTV ? 'Создатель' : 'Режиссер'}:</b> ${director}</span>
+                            </div>
                             <div class="details-overview">${overview}</div>
+                            <a href="${tmdbLink}" target="_blank" rel="noopener" class="tmdb-btn">Смотреть на TMDB</a>
                         </div>
                     </div>
                     ${trailerHtml}
