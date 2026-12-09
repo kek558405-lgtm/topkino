@@ -430,7 +430,6 @@
         async function showDetails(id, mediaType) {
             savedScrollPosition = window.scrollY;
             
-            // Добавляем состояние в историю браузера, чтобы кнопка "Назад" в браузере не выкидывала на Яндекс
             history.pushState({ page: 'details' }, '', `#${mediaType}-${id}`);
 
             mainView.style.display = 'none';
@@ -535,26 +534,18 @@
             }
         }
 
-        // Функция кнопки "Назад" НА САЙТЕ
         function goBack() {
-            // Возвращаемся на шаг назад в истории браузера, чтобы не сломать кнопку "Назад" самого браузера
             history.back();
         }
 
-        // Обработчик кнопки "Назад" САМОГО БРАУЗЕРА и нашей кнопки
         window.addEventListener('popstate', function(event) {
-            if (event.state && event.state.page === 'details') {
-                // Если вернулись вперед на страницу деталей
-                // (можно оставить пустым, так как мы обычно идем назад)
-            } else {
-                // Если мы вернулись в каталог
+            if (!event.state || event.state.page !== 'details') {
                 detailsView.style.display = 'none';
                 mainView.style.display = 'block';
-                window.scrollTo(0, savedScrollPosition);
+                setTimeout(() => { window.scrollTo(0, savedScrollPosition); }, 10);
             }
         });
 
-        // Функция возврата на главную с полным сбросом (клик по логотипу)
         function goHome() {
             searchInput.value = '';
             genreSelect.value = '';
@@ -574,7 +565,6 @@
             mainView.style.display = 'block';
             window.scrollTo(0, 0);
             
-            // Убираем хэш из URL при возврате на главную
             history.pushState(null, '', window.location.pathname);
 
             grid.innerHTML = '';
@@ -628,7 +618,7 @@
         searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
         
         homeLink.addEventListener('click', goHome);
-        backBtn.addEventListener('click', goBack); // Теперь вызывает history.back()
+        backBtn.addEventListener('click', goBack);
 
         window.addEventListener('load', async () => {
             await loadGenres();
