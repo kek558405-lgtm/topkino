@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог фильмов и сериалов — TMDB</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #0f0f0f; color: #e0e0e0; padding: 20px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 2.2rem; background: linear-gradient(90deg, #01b4e4, #90cea1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; cursor: pointer; display: inline-block; }
+        h1:hover { opacity: 0.85; }
+
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { background: #1e1e1e; border: 1px solid #333; color: #aaa; padding: 10px 28px; border-radius: 50px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.2s; }
+        .tab-btn.active { background: #01b4e4; color: #fff; border-color: #01b4e4; }
+        .tab-btn:hover:not(.active) { border-color: #01b4e4; color: #01b4e4; }
+
+        .toolbar { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .toolbar input { flex: 1 1 280px; max-width: 400px; background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 1rem; outline: none; }
+        .toolbar input:focus { border-color: #01b4e4; }
+        .toolbar select { background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 0.95rem; outline: none; cursor: pointer; }
+        .toolbar select:focus { border-color: #01b4e4; }
+        .toolbar button { background: #01b4e4; color: #fff; border: none; padding: 12px 28px; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+        .toolbar button:hover { background: #0099c4; }
+        .toolbar button:disabled { background: #444; color: #888; cursor: not-allowed; }
+
+        .status { text-align: center; margin-bottom: 20px; color: #888; min-height: 24px; }
+        .status.error { color: #ff6b6b; }
+
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .movie-card { background: #1a1a1a; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; cursor: pointer; }
+        .movie-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(1, 180, 228, 0.15); border-color: #01b4e4; }
+        .poster-wrapper { position: relative; aspect-ratio: 2/3; background: #252525; overflow: hidden; }
+        .poster-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .poster-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700; color: #555; background: linear-gradient(135deg, #2a2a2a, #1a1a1a); }
+        .rating-badge { position: absolute; top: 10px; right: 10px; background: #01b4e4; color: #fff; font-weight: 700; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; }
+        .movie-info { padding: 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .movie-title { font-size: 1rem; font-weight: 600; color: #fff; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .movie-year { color: #888; font-size: 0.9rem; }
+
+        #detailsView { display: none; }
+        .details-back { display: inline-block; margin-bottom: 20px; color: #01b4e4; cursor: pointer; font-size: 1rem; }
+        .details-back:hover { text-decoration: underline; }
+        .details-header { display: flex; gap: 30px; flex-wrap: wrap; margin-bottom: 30px; }
+        .details-poster { flex: 0 0 300px; }
+        .details-poster img { width: 100%; border-radius: 12px; display: block; }
+        .details-info { flex: 1; min-width: 280px; }
+        .details-info h2 { font-size: 2rem; margin-bottom: 10px; color: #fff; }
+        .details-meta { color: #aaa; margin-bottom: 20px; font-size: 1.1rem; }
+        .details-overview { line-height: 1.7; color: #ccc; margin-bottom: 25px; }
+
+        .trailer-section { margin-bottom: 30px; }
+        .trailer-section h3 { font-size: 1.4rem; margin-bottom: 15px; color: #01b4e4; }
+        .trailer-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; max-width: 800px; }
+        .trailer-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .cast-title { font-size: 1.4rem; margin-bottom: 15px; color: #01b4e4; }
+        .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; }
+        .cast-card { background: #1a1a1a; border-radius: 8px; overflow: hidden; text-align: center; border: 1px solid #2a2a2a; }
+        .cast-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #252525; }
+        .cast-name { padding: 8px; font-size: 0.85rem; color: #ddd; }
+        .cast-role { padding: 0 8px 8px; font-size: 0.75rem; color: #888; }
+
+        .loader { text-align: center; padding: 40px; color: #01b4e4; font-size: 1.2rem; display: none; }
+        .no-results { text-align: center; padding: 60px 20px; color: #666; grid-column: 1 / -1; }
+        #infiniteLoader { text-align: center; padding: 30px; color: #01b4e4; display: none; }
+
+        footer { text-align: center; margin-top: 50px; padding: 20px; color: #555; font-size: 0.85rem; border-top: 1px solid #222; }
+        footer a { color: #01b4e4; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="homeLink">🎬 Каталог</h1>
+        </header>
+
+        <div id="mainView">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="movies">Фильмы</button>
+                <button class="tab-btn" data-tab="tv">Сериалы</button>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="Поиск...">
+                <select id="sortSelect">
+                    <option value="vote_average.desc">Рейтинг: по убыванию</option>
+                    <option value="vote_average.asc">Рейтинг: по возрастанию</option>
+                    <option value="primary_release_date.desc">Новые</option>
+                    <option value="primary_release_date.asc">Старые</option>
+                </select>
+                <button id="searchBtn">Искать</button>
+            </div>
+
+            <div class="status" id="status">Топ по рейтингу TMDB</div>
+            <div class="loader" id="loader">⏳ Загружаю...</div>
+            <div class="movie-grid" id="movieGrid"></div>
+            <div id="infiniteLoader">⏳ Загружаю ещё...</div>
+        </div>
+
+        <div id="detailsView">
+            <div class="details-back" id="backBtn">← Назад</div>
+            <div id="detailsContent"></div>
+        </div>
+
+        <footer>
+            <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            <p><a href="https://www.themoviedb.org/" target="_blank">Powered by TMDB</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const TMDB_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MDgxMDQ4NjA3MjMzNjg1ZjQzMDkzMDVkZWVjYzQzOCIsIm5iZiI6MTc5NjgxNjMzMC4wMzksInN1YiI6IjZiMTkzZGNhYzRkNGM5MTEzZWNmYTdiNCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.THV4dscR38ojwxWqLE2IccJoZXkm7g3I1fZaE5qWuTo';
+        const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+
+        const grid = document.getElementById('movieGrid');
+        const statusEl = document.getElementById('status');
+        const loader = document.getElementById('loader');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const sortSelect = document.getElementById('sortSelect');
+        const mainView = document.getElementById('mainView');
+        const detailsView = document.getElementById('detailsView');
+        const detailsContent = document.getElementById('detailsContent');
+        const homeLink = document.getElementById('homeLink');
+        const backBtn = document.getElementById('backBtn');
+        const infiniteLoader = document.getElementById('infiniteLoader');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+
+        let currentPage = 1, totalPages = 1, isLoading = false;
+        let currentMode = 'top';
+        let currentMedia = 'movie';
+        let currentQuery = '';
+
+        async function fetchTMDB(endpoint, params = '') {
+            const url = `https://api.themoviedb.org/3${endpoint}?${params}`;
+            const res = await fetch(url, { headers: { 'Authorization': `Bearer ${TMDB_TOKEN}`, 'accept': 'application/json' } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+
+        function renderMovies(items, append = false) {
+            if (!items || items.length === 0) {
+                if (!append) grid.innerHTML = `<div class="no-results">😕 Ничего не найдено.</div>`;
+                return;
+            }
+            const html = items.map(item => {
+                const isTV = currentMedia === 'tv';
+                const title = isTV ? (item.name || item.original_name) : (item.title || item.original_title);
+                const date = isTV ? item.first_air_date : item.release_date;
+                const year = date ? date.split('-')[0] : '—';
+                const rating = item.vote_average ? item.vote_average.toFixed(1) : '—';
+                const poster = item.poster_path ? `${IMG_BASE}${item.poster_path}` : null;
+                const initials = (title || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+                return `
+                    <div class="movie-card" data-id="${item.id}" data-media="${currentMedia}">
+                        <div class="poster-wrapper">
+                            ${poster ? `<img src="${poster}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
+                            <div class="poster-placeholder" style="${poster ? 'display:none;' : 'display:flex;'}">${initials}</div>
+                            <span class="rating-badge">${rating}</span>
+                        </div>
+                        <div class="movie-info">
+                            <div class="movie-title">${title || 'Без названия'}</div>
+                            <div class="movie-year">${year}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            if (append) grid.insertAdjacentHTML('beforeend', html);
+            else grid.innerHTML = html;
+
+            grid.querySelectorAll('.movie-card').forEach(card => {
+                if (!card.dataset.listener) {
+                    card.addEventListener('click', () => showDetails(card.dataset.id, card.dataset.media));
+                    card.dataset.listener = '1';
+                }
+            });
+        }
+
+        async function loadItems(page = 1, append = false) {
+            if (isLoading) return;
+            isLoading = true;
+            infiniteLoader.style.display = 'none';
+            if (!append) { loader.style.display = 'block'; grid.innerHTML = ''; statusEl.textContent = ''; }
+
+            try {
+                const isTV = currentMedia === 'tv';
+
+                if (currentMode === 'top') {
+                    let endpoint = isTV ? '/discover/tv' : '/discover/movie';
+                    let sortParam = sortSelect.value;
+                    if (isTV) sortParam = sortParam.replace('primary_release_date', 'first_air_date');
+                    const today = new Date().toISOString().split('T')[0];
+
+                    let params = `language=ru-RU&page=${page}&sort_by=${sortParam}&vote_count.gte=50`;
+                    if (isTV && sortParam.includes('first_air_date.desc')) params += `&first_air_date.lte=${today}`;
+                    if (!isTV && sortParam.includes('primary_release_date.desc')) params += `&primary_release_date.lte=${today}`;
+
+                    const data = await fetchTMDB(endpoint, params);
+                    totalPages = data.total_pages || 1;
+                    currentPage = page;
+                    renderMovies(data.results, append);
+                    statusEl.textContent = `${isTV ? 'Сериалы' : 'Фильмы'}: ${getSortLabel(sortSelect.value, isTV)}. Страница ${page} из ${totalPages}.`;
+
+                } else {
+                    const endpoint = isTV ? '/search/tv' : '/search/movie';
+                    const sortVal = sortSelect.value;
+                    const maxPages = 5;
+
+                    const firstData = await fetchTMDB(endpoint, `query=${encodeURIComponent(currentQuery)}&language=ru-RU&page=1`);
+                    const totalAvailable = Math.min(firstData.total_pages || 1, maxPages);
+                    let allResults = [...firstData.results];
+
+                    if (totalAvailable > 1) {
+                        const promises = [];
+                        for (let p = 2; p <= totalAvailable; p++) {
+                            promises.push(fetchTMDB(endpoint, `query=${encodeURIComponent(currentQuery)}&language=ru-RU&page=${p}`));
+                        }
+                        const pages = await Promise.all(promises);
+                        pages.forEach(d => { if (d.results) allResults.push(...d.results); });
+                    }
+
+                    allResults.sort((a, b) => {
+                        const dateA = isTV ? a.first_air_date : a.release_date;
+                        const dateB = isTV ? b.first_air_date : b.release_date;
+                        switch (sortVal) {
+                            case 'vote_average.desc': return (b.vote_average || 0) - (a.vote_average || 0);
+                            case 'vote_average.asc': return (a.vote_average || 0) - (b.vote_average || 0);
+                            case 'primary_release_date.desc': return (dateB || '').localeCompare(dateA || '');
+                            case 'primary_release_date.asc': return (dateA || '').localeCompare(dateB || '');
+                            default: return 0;
+                        }
+                    });
+
+                    totalPages = 1;
+                    currentPage = 1;
+                    renderMovies(allResults, false);
+                    statusEl.textContent = `Поиск «${currentQuery}» (${isTV ? 'Сериалы' : 'Фильмы'}): ${getSortLabel(sortVal, isTV)}. Найдено: ${allResults.length} (загружено ${totalAvailable} стр.).`;
+                }
+
+            } catch (e) {
+                statusEl.textContent = `Ошибка: ${e.message}`;
+                statusEl.className = 'status error';
+            } finally {
+                isLoading = false;
+                loader.style.display = 'none';
+                infiniteLoader.style.display = 'none';
+                searchBtn.disabled = false;
+            }
+        }
+
+        function getSortLabel(val, isTV) {
+            const map = {
+                'vote_average.desc': 'рейтинг ↓',
+                'vote_average.asc': 'рейтинг ↑',
+                'primary_release_date.desc': 'новые',
+                'primary_release_date.asc': 'старые'
+            };
+            let label = map[val] || val;
+            if (isTV && val.includes('primary_release_date')) {
+                label = val.includes('desc') ? 'новые' : 'старые';
+            }
+            return label;
+        }
+
+        async function showDetails(id, mediaType) {
+            mainView.style.display = 'none';
+            detailsView.style.display = 'block';
+            detailsContent.innerHTML = '<div class="loader" style="display:block;">⏳ Загружаю...</div>';
+            window.scrollTo(0, 0);
+
+            try {
+                let data;
+                if (mediaType === 'tv') {
+                    data = await fetchTMDB(`/tv/${id}`, 'language=ru-RU&append_to_response=aggregate_credits,videos');
+                } else {
+                    data = await fetchTMDB(`/movie/${id}`, 'language=ru-RU&append_to_response=credits,videos');
+                }
+
+                const isTV = mediaType === 'tv';
+                const title = isTV ? (data.name || data.original_name) : (data.title || data.original_title);
+                const date = isTV ? data.first_air_date : data.release_date;
+                const year = date ? date.split('-')[0] : '—';
+                const rating = data.vote_average ? data.vote_average.toFixed(1) : '—';
+                const overview = data.overview || 'Описание отсутствует.';
+                const poster = data.poster_path ? `${IMG_BASE}${data.poster_path}` : null;
+
+                let cast = [];
+                if (isTV && data.aggregate_credits) cast = data.aggregate_credits.cast.slice(0, 15);
+                else if (data.credits) cast = data.credits.cast.slice(0, 15);
+
+                let trailerHtml = '';
+                const videos = data.videos?.results || [];
+                const youtubeVideos = videos.filter(v => v.site === 'YouTube');
+                const trailer = 
+                    youtubeVideos.find(v => v.type === 'Trailer' && v.official) ||
+                    youtubeVideos.find(v => v.type === 'Trailer') ||
+                    youtubeVideos.find(v => v.type === 'Teaser') ||
+                    youtubeVideos[0];
+
+                if (trailer) {
+                    trailerHtml = `
+                        <div class="trailer-section">
+                            <h3>Трейлер</h3>
+                            <div class="trailer-wrapper">
+                                <iframe src="https://www.youtube.com/embed/${trailer.key}" allowfullscreen loading="lazy"></iframe>
+                            </div>
+                        </div>`;
+                } else {
+                    const vimeoVideo = videos.find(v => v.site === 'Vimeo');
+                    if (vimeoVideo) {
+                        trailerHtml = `
+                            <div class="trailer-section">
+                                <h3>Трейлер</h3>
+                                <div class="trailer-wrapper">
+                                    <iframe src="https://player.vimeo.com/video/${vimeoVideo.key}" allowfullscreen loading="lazy"></iframe>
+                                </div>
+                            </div>`;
+                    } else {
+                        trailerHtml = `
+                            <div class="trailer-section">
+                                <h3>Трейлер</h3>
+                                <p style="color:#666;">Видео для этого фильма на TMDB не найдено.</p>
+                            </div>`;
+                    }
+                }
+
+                let castHtml = '';
+                if (cast.length > 0) {
+                    castHtml = `
+                        <h3 class="cast-title">Актёры</h3>
+                        <div class="cast-grid">
+                            ${cast.map(a => {
+                                const img = a.profile_path ? `https://image.tmdb.org/t/p/w185${a.profile_path}` : null;
+                                const role = isTV ? (a.roles?.[0]?.character || '') : (a.character || '');
+                                return `<div class="cast-card">
+                                    ${img ? `<img src="${img}" alt="${a.name}" loading="lazy">` : `<div style="aspect-ratio:2/3;background:#252525;display:flex;align-items:center;justify-content:center;color:#555;">?</div>`}
+                                    <div class="cast-name">${a.name}</div>
+                                    <div class="cast-role">${role}</div>
+                                </div>`;
+                            }).join('')}
+                        </div>`;
+                }
+
+                detailsContent.innerHTML = `
+                    <div class="details-header">
+                        <div class="details-poster">${poster ? `<img src="${poster}" alt="${title}">` : '<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:4rem;">?</div>'}</div>
+                        <div class="details-info">
+                            <h2>${title}</h2>
+                            <div class="details-meta">${year} • Рейтинг TMDB: ${rating}</div>
+                            <div class="details-overview">${overview}</div>
+                        </div>
+                    </div>
+                    ${trailerHtml}
+                    ${castHtml}
+                `;
+            } catch (e) {
+                detailsContent.innerHTML = `<div class="status error">Ошибка: ${e.message}</div>`;
+            }
+        }
+
+        function goHome() {
+            searchInput.value = '';
+            sortSelect.value = 'vote_average.desc';
+            currentQuery = '';
+            currentMode = 'top';
+            currentPage = 1;
+            totalPages = 1;
+
+            currentMedia = 'movie';
+            tabBtns.forEach(b => b.classList.remove('active'));
+            document.querySelector('.tab-btn[data-tab="movies"]').classList.add('active');
+
+            detailsView.style.display = 'none';
+            mainView.style.display = 'block';
+            window.scrollTo(0, 0);
+
+            grid.innerHTML = '';
+            loadItems(1, false);
+        }
+
+        function setupInfiniteScroll() {
+            const sentinel = document.createElement('div');
+            sentinel.id = 'scrollSentinel';
+            sentinel.style.height = '1px';
+            mainView.appendChild(sentinel);
+            const observer = new IntersectionObserver(entries => {
+                if (entries[0].isIntersecting && !isLoading && currentPage < totalPages) {
+                    loadItems(currentPage + 1, true);
+                }
+            }, { rootMargin: '200px' });
+            observer.observe(sentinel);
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMedia = btn.dataset.tab === 'tv' ? 'tv' : 'movie';
+                currentPage = 1;
+                if (searchInput.value.trim()) {
+                    currentQuery = searchInput.value.trim();
+                    currentMode = 'search';
+                } else {
+                    currentMode = 'top';
+                    currentQuery = '';
+                }
+                loadItems(1, false);
+            });
+        });
+
+        sortSelect.addEventListener('change', () => {
+            currentPage = 1;
+            loadItems(1, false);
+        });
+
+        searchBtn.addEventListener('click', () => {
+            const q = searchInput.value.trim();
+            if (q) { currentQuery = q; currentMode = 'search'; }
+            else { currentMode = 'top'; currentQuery = ''; }
+            currentPage = 1;
+            loadItems(1, false);
+        });
+
+        searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
+        homeLink.addEventListener('click', goHome);
+        backBtn.addEventListener('click', goHome);
+
+        window.addEventListener('load', () => {
+            loadItems(1, false);
+            setupInfiniteScroll();
+        });
+    </script>
+</body>
+</html>
