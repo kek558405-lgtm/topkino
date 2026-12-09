@@ -3,16 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Название и описание -->
     <title>TopKino — Лучшие фильмы и сериалы</title>
     <meta name="description" content="Каталог лучших фильмов и сериалов с рейтингами, актерами и трейлерами. Смотрите новинки кино онлайн.">
     
+    <!-- Верификация Admitad (Mitgo) -->
+    <meta name="mitgo-verification" content="6a21cdf4-1e7c-4afb-bf7f-a2909fc277fe" />
+
     <!-- Разметка для поисковиков (Schema.org) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "TopKino",
-      "url": "https://kek558405-lgtm.github.io/topkino/"
+      "url": "https://topkinoo.localhost.cc/"
     }
     </script>
 
@@ -151,10 +156,9 @@
         const tabBtns = document.querySelectorAll('.tab-btn');
 
         let currentPage = 1, totalPages = 1, isLoading = false;
-        let currentMode = 'top';       // 'top' | 'search'
-        let currentMedia = 'movie';    // 'movie' | 'tv'
+        let currentMode = 'top';
+        let currentMedia = 'movie';
         let currentQuery = '';
-        let genresLoaded = false;
 
         async function fetchTMDB(endpoint, params = '') {
             const url = `https://api.themoviedb.org/3${endpoint}?${params}`;
@@ -163,13 +167,11 @@
             return res.json();
         }
 
-        // Загрузка жанров (Фильмы и Сериалы)
         async function loadGenres() {
             try {
                 const movieGenres = await fetchTMDB('/genre/movie/list', 'language=ru-RU');
                 const tvGenres = await fetchTMDB('/genre/tv/list', 'language=ru-RU');
                 
-                // Сохраняем в глобальную переменную для доступа
                 window.allGenres = {
                     movie: movieGenres.genres,
                     tv: tvGenres.genres
@@ -180,7 +182,6 @@
             }
         }
 
-        // Обновление выпадающего списка жанров в зависимости от вкладки
         function updateGenreSelect() {
             if (!window.allGenres) return;
             const currentList = currentMedia === 'tv' ? window.allGenres.tv : window.allGenres.movie;
@@ -189,7 +190,7 @@
             currentList.forEach(g => {
                 genreSelect.innerHTML += `<option value="${g.id}">${g.name}</option>`;
             });
-            genreSelect.value = ''; // Сброс при смене вкладки
+            genreSelect.value = '';
         }
 
         function renderMovies(items, append = false) {
@@ -260,7 +261,6 @@
                     statusEl.textContent = `${isTV ? 'Сериалы' : 'Фильмы'} ${genreName !== 'Все жанры' ? '('+genreName+')' : ''}: Страница ${page} из ${totalPages}.`;
 
                 } else {
-                    // Поиск (с учетом жанра через фильтрацию на клиенте, т.к. search API не поддерживает жанры напрямую)
                     const endpoint = isTV ? '/search/tv' : '/search/movie';
                     const sortVal = sortSelect.value;
                     const maxPages = 5;
@@ -278,7 +278,6 @@
                         pages.forEach(d => { if (d.results) allResults.push(...d.results); });
                     }
 
-                    // Фильтруем по жанру, если выбран
                     if (genreId) {
                         allResults = allResults.filter(item => item.genre_ids && item.genre_ids.includes(parseInt(genreId)));
                     }
@@ -312,7 +311,6 @@
             }
         }
 
-        // Логика случайного фильма/сериала
         async function getRandomItem() {
             loader.style.display = 'block';
             statusEl.textContent = 'Ищу случайный...';
@@ -320,7 +318,6 @@
             try {
                 const isTV = currentMedia === 'tv';
                 const genreId = genreSelect.value;
-                // Выбираем случайную страницу от 1 до 20 (чтобы не упереться в конец списка)
                 const randomPage = Math.floor(Math.random() * 20) + 1;
                 let endpoint = isTV ? '/discover/tv' : '/discover/movie';
                 let params = `language=ru-RU&page=${randomPage}&sort_by=popularity.desc&vote_count.gte=100`;
@@ -328,7 +325,6 @@
 
                 const data = await fetchTMDB(endpoint, params);
                 if (data.results && data.results.length > 0) {
-                    // Берем случайный из списка
                     const randomItem = data.results[Math.floor(Math.random() * data.results.length)];
                     showDetails(randomItem.id, currentMedia);
                 } else {
@@ -434,6 +430,7 @@
             currentMedia = 'movie';
             tabBtns.forEach(b => b.classList.remove('active'));
             document.querySelector('.tab-btn[data-tab="movies"]').classList.add('active');
+            randomBtn.textContent = '🎲 Случайный фильм';
             updateGenreSelect();
 
             detailsView.style.display = 'none';
@@ -463,7 +460,6 @@
                 btn.classList.add('active');
                 currentMedia = btn.dataset.tab === 'tv' ? 'tv' : 'movie';
                 
-                // Меняем текст на кнопке случайного выбора
                 randomBtn.textContent = currentMedia === 'tv' ? '🎲 Случайный сериал' : '🎲 Случайный фильм';
                 
                 updateGenreSelect();
