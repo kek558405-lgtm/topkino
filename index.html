@@ -7,10 +7,7 @@
     <title>TopKino — Лучшие фильмы и сериалы</title>
     <meta name="description" content="Каталог лучших фильмов и сериалов с рейтингами, актерами и трейлерами. Смотрите новинки кино онлайн.">
     
-    <!-- Иконка сайта -->
     <link rel="icon" type="image/png" href="favicon.png">
-    
-    <!-- Верификация Admitad (Mitgo) -->
     <meta name="mitgo-verification" content="6a21cdf4-1e7c-4afb-bf7f-a2909fc277fe" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,31 +43,16 @@
         
         header { text-align: center; margin-bottom: 40px; padding-top: 20px; }
         
-        /* Логотип с иконкой */
         h1 { 
-            font-size: 2.8rem; 
-            font-weight: 700;
-            letter-spacing: -1px;
+            font-size: 2.8rem; font-weight: 700; letter-spacing: -1px;
             background: linear-gradient(90deg, #fff, #a1a1aa); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            cursor: pointer; 
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            transition: opacity 0.3s;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            gap: 15px; transition: opacity 0.3s;
         }
         h1:hover { opacity: 0.8; }
         
-        /* Иконка сайта в шапке */
-        .header-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            object-fit: cover;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
+        .header-icon { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
 
         .tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
         .tab-btn { 
@@ -135,12 +117,14 @@
         }
         .movie-year { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
 
+        /* Страница деталей */
         #detailsView { display: none; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
         .details-back { 
             display: inline-flex; align-items: center; gap: 5px; margin-bottom: 30px; color: var(--text-muted); 
             cursor: pointer; font-size: 1rem; font-weight: 500; transition: color 0.3s;
+            background: transparent; border: none; padding: 0;
         }
         .details-back:hover { color: var(--text-main); }
         
@@ -154,13 +138,11 @@
         .details-meta { color: var(--text-muted); margin-bottom: 20px; font-size: 1.05rem; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;}
         .details-meta span.rating { color: var(--accent-color); font-weight: 700; background: rgba(229, 9, 20, 0.1); padding: 4px 10px; border-radius: 8px; }
         
-        /* Блок с доп. инфой */
         .extra-info { margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px; color: #d1d1d6; font-size: 1rem; }
         .extra-info b { color: var(--text-main); }
         
         .details-overview { line-height: 1.8; color: #d1d1d6; margin-bottom: 30px; font-size: 1.05rem; max-width: 800px; }
 
-        /* Кнопка TMDB */
         .tmdb-btn {
             display: inline-flex; align-items: center; justify-content: center;
             background: #01b4e4; color: #fff; text-decoration: none; font-weight: 600;
@@ -205,7 +187,6 @@
 <body>
     <div class="container">
         <header>
-            <!-- Иконка вместо смайлика -->
             <h1 id="homeLink">
                 <img src="favicon.png" alt="TopKino" class="header-icon" onerror="this.style.display='none'">
                 TopKino
@@ -240,7 +221,7 @@
         </div>
 
         <div id="detailsView">
-            <div class="details-back" id="backBtn">← Назад к каталогу</div>
+            <button class="details-back" id="backBtn">← Назад к каталогу</button>
             <div id="detailsContent"></div>
         </div>
 
@@ -275,6 +256,9 @@
         let currentMode = 'top';
         let currentMedia = 'movie';
         let currentQuery = '';
+
+        // Переменная для сохранения позиции скролла
+        let savedScrollPosition = 0;
 
         async function fetchTMDB(endpoint, params = '') {
             const url = `https://api.themoviedb.org/3${endpoint}?${params}`;
@@ -447,6 +431,9 @@
         }
 
         async function showDetails(id, mediaType) {
+            // Сохраняем текущую позицию скролла перед переходом
+            savedScrollPosition = window.scrollY;
+
             mainView.style.display = 'none';
             detailsView.style.display = 'block';
             detailsContent.innerHTML = '<div class="loader" style="display:block;">⏳ Загружаю...</div>';
@@ -454,7 +441,6 @@
 
             try {
                 let data;
-                // Добавляем credits, videos, а также releases и keywords (для режиссера и страны)
                 if (mediaType === 'tv') {
                     data = await fetchTMDB(`/tv/${id}`, 'language=ru-RU&append_to_response=aggregate_credits,videos,content_ratings');
                 } else {
@@ -469,15 +455,11 @@
                 const overview = data.overview || 'Описание отсутствует.';
                 const poster = data.poster_path ? `${IMG_BASE}${data.poster_path}` : null;
                 
-                // Сбор жанров
                 const genres = data.genres ? data.genres.map(g => g.name).join(', ') : 'Не указаны';
-                
-                // Сбор стран
                 const countries = data.production_countries && data.production_countries.length > 0 
                     ? data.production_countries.map(c => c.name).join(', ') 
                     : 'Не указана';
 
-                // Поиск режиссера (для фильмов - в credits.crew, для сериалов - в aggregate_credits.crew или создателях)
                 let director = 'Не указан';
                 if (!isTV && data.credits && data.credits.crew) {
                     const dir = data.credits.crew.find(c => c.job === 'Director');
@@ -554,6 +536,15 @@
             }
         }
 
+        // Функция возврата в каталог (сохраняет позицию скролла)
+        function goBack() {
+            detailsView.style.display = 'none';
+            mainView.style.display = 'block';
+            // Возвращаем прокрутку на то место, где остановились
+            window.scrollTo(0, savedScrollPosition);
+        }
+
+        // Функция возврата на главную (сбрасывает все фильтры)
         function goHome() {
             searchInput.value = '';
             genreSelect.value = '';
@@ -622,8 +613,10 @@
 
         randomBtn.addEventListener('click', getRandomItem);
         searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
-        homeLink.addEventListener('click', goHome);
-        backBtn.addEventListener('click', goHome);
+        
+        // Заменили обработчики:
+        homeLink.addEventListener('click', goHome); // Клик по логотипу = полный сброс
+        backBtn.addEventListener('click', goBack); // Клик по "Назад" = возврат на позицию
 
         window.addEventListener('load', async () => {
             await loadGenres();
