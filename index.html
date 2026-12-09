@@ -695,4 +695,16 @@
             loadItems(1, false);
         });
 
-        randomBtn.addEventListener('click', get
+        randomBtn.addEventListener('click', getRandomItem);
+        searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
+        homeLink.addEventListener('click', goHome);
+        backBtn.addEventListener('click', goHome);
+
+        window.addEventListener('load', async () => {
+            await loadGenres();
+            loadItems(1, false);
+            setupInfiniteScroll();
+        });
+    </script>
+</body>
+</html>
