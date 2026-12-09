@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- 1. НАЗВАНИЕ В БРАУЗЕРЕ (ВКЛАДКА) -->
     <title>TopKino — Лучшие фильмы и сериалы</title>
-    
-    <!-- 2. ОПИСАНИЕ ДЛЯ ПОИСКОВИКОВ (Яндекс/Google) -->
     <meta name="description" content="Каталог лучших фильмов и сериалов с рейтингами, актерами и трейлерами. Смотрите новинки кино онлайн.">
+    
+    <!-- Разметка для поисковиков (Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "TopKino",
+      "url": "https://kek558405-lgtm.github.io/topkino/"
+    }
+    </script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
@@ -24,13 +30,16 @@
         .tab-btn:hover:not(.active) { border-color: #01b4e4; color: #01b4e4; }
 
         .toolbar { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-        .toolbar input { flex: 1 1 280px; max-width: 400px; background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 1rem; outline: none; }
-        .toolbar input:focus { border-color: #01b4e4; }
-        .toolbar select { background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 0.95rem; outline: none; cursor: pointer; }
-        .toolbar select:focus { border-color: #01b4e4; }
-        .toolbar button { background: #01b4e4; color: #fff; border: none; padding: 12px 28px; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+        .toolbar input, .toolbar select { background: #1e1e1e; border: 1px solid #333; color: #eee; padding: 12px 20px; border-radius: 50px; font-size: 0.95rem; outline: none; cursor: pointer; }
+        .toolbar input { flex: 1 1 200px; max-width: 300px; cursor: text; }
+        .toolbar input:focus, .toolbar select:focus { border-color: #01b4e4; }
+        
+        .toolbar button { background: #01b4e4; color: #fff; border: none; padding: 12px 25px; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
         .toolbar button:hover { background: #0099c4; }
         .toolbar button:disabled { background: #444; color: #888; cursor: not-allowed; }
+        
+        #randomBtn { background: #f5c518; color: #000; border: 1px solid #f5c518; }
+        #randomBtn:hover { background: #ffaa00; }
 
         .status { text-align: center; margin-bottom: 20px; color: #888; min-height: 24px; }
         .status.error { color: #ff6b6b; }
@@ -80,7 +89,6 @@
 <body>
     <div class="container">
         <header>
-            <!-- 3. НАЗВАНИЕ НА САМОМ САЙТЕ (ЛОГОТИП) -->
             <h1 id="homeLink">🎬 TopKino</h1>
         </header>
 
@@ -92,16 +100,20 @@
 
             <div class="toolbar">
                 <input type="text" id="searchInput" placeholder="Поиск...">
+                <select id="genreSelect">
+                    <option value="">Все жанры</option>
+                </select>
                 <select id="sortSelect">
-                    <option value="vote_average.desc">Рейтинг: по убыванию</option>
-                    <option value="vote_average.asc">Рейтинг: по возрастанию</option>
+                    <option value="vote_average.desc">Рейтинг ↓</option>
+                    <option value="vote_average.asc">Рейтинг ↑</option>
                     <option value="primary_release_date.desc">Новые</option>
                     <option value="primary_release_date.asc">Старые</option>
                 </select>
                 <button id="searchBtn">Искать</button>
+                <button id="randomBtn">🎲 Случайный фильм</button>
             </div>
 
-            <div class="status" id="status">Топ по рейтингу TMDB</div>
+            <div class="status" id="status">Загрузка...</div>
             <div class="loader" id="loader">⏳ Загружаю...</div>
             <div class="movie-grid" id="movieGrid"></div>
             <div id="infiniteLoader">⏳ Загружаю ещё...</div>
@@ -128,6 +140,8 @@
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
         const sortSelect = document.getElementById('sortSelect');
+        const genreSelect = document.getElementById('genreSelect');
+        const randomBtn = document.getElementById('randomBtn');
         const mainView = document.getElementById('mainView');
         const detailsView = document.getElementById('detailsView');
         const detailsContent = document.getElementById('detailsContent');
@@ -137,15 +151,45 @@
         const tabBtns = document.querySelectorAll('.tab-btn');
 
         let currentPage = 1, totalPages = 1, isLoading = false;
-        let currentMode = 'top';
-        let currentMedia = 'movie';
+        let currentMode = 'top';       // 'top' | 'search'
+        let currentMedia = 'movie';    // 'movie' | 'tv'
         let currentQuery = '';
+        let genresLoaded = false;
 
         async function fetchTMDB(endpoint, params = '') {
             const url = `https://api.themoviedb.org/3${endpoint}?${params}`;
             const res = await fetch(url, { headers: { 'Authorization': `Bearer ${TMDB_TOKEN}`, 'accept': 'application/json' } });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
+        }
+
+        // Загрузка жанров (Фильмы и Сериалы)
+        async function loadGenres() {
+            try {
+                const movieGenres = await fetchTMDB('/genre/movie/list', 'language=ru-RU');
+                const tvGenres = await fetchTMDB('/genre/tv/list', 'language=ru-RU');
+                
+                // Сохраняем в глобальную переменную для доступа
+                window.allGenres = {
+                    movie: movieGenres.genres,
+                    tv: tvGenres.genres
+                };
+                updateGenreSelect();
+            } catch (e) {
+                console.error('Ошибка загрузки жанров:', e);
+            }
+        }
+
+        // Обновление выпадающего списка жанров в зависимости от вкладки
+        function updateGenreSelect() {
+            if (!window.allGenres) return;
+            const currentList = currentMedia === 'tv' ? window.allGenres.tv : window.allGenres.movie;
+            
+            genreSelect.innerHTML = '<option value="">Все жанры</option>';
+            currentList.forEach(g => {
+                genreSelect.innerHTML += `<option value="${g.id}">${g.name}</option>`;
+            });
+            genreSelect.value = ''; // Сброс при смене вкладки
         }
 
         function renderMovies(items, append = false) {
@@ -194,6 +238,7 @@
 
             try {
                 const isTV = currentMedia === 'tv';
+                const genreId = genreSelect.value;
 
                 if (currentMode === 'top') {
                     let endpoint = isTV ? '/discover/tv' : '/discover/movie';
@@ -204,14 +249,18 @@
                     let params = `language=ru-RU&page=${page}&sort_by=${sortParam}&vote_count.gte=50`;
                     if (isTV && sortParam.includes('first_air_date.desc')) params += `&first_air_date.lte=${today}`;
                     if (!isTV && sortParam.includes('primary_release_date.desc')) params += `&primary_release_date.lte=${today}`;
+                    if (genreId) params += `&with_genres=${genreId}`;
 
                     const data = await fetchTMDB(endpoint, params);
                     totalPages = data.total_pages || 1;
                     currentPage = page;
                     renderMovies(data.results, append);
-                    statusEl.textContent = `${isTV ? 'Сериалы' : 'Фильмы'}: ${getSortLabel(sortSelect.value, isTV)}. Страница ${page} из ${totalPages}.`;
+                    
+                    const genreName = genreSelect.options[genreSelect.selectedIndex].text;
+                    statusEl.textContent = `${isTV ? 'Сериалы' : 'Фильмы'} ${genreName !== 'Все жанры' ? '('+genreName+')' : ''}: Страница ${page} из ${totalPages}.`;
 
                 } else {
+                    // Поиск (с учетом жанра через фильтрацию на клиенте, т.к. search API не поддерживает жанры напрямую)
                     const endpoint = isTV ? '/search/tv' : '/search/movie';
                     const sortVal = sortSelect.value;
                     const maxPages = 5;
@@ -229,6 +278,11 @@
                         pages.forEach(d => { if (d.results) allResults.push(...d.results); });
                     }
 
+                    // Фильтруем по жанру, если выбран
+                    if (genreId) {
+                        allResults = allResults.filter(item => item.genre_ids && item.genre_ids.includes(parseInt(genreId)));
+                    }
+
                     allResults.sort((a, b) => {
                         const dateA = isTV ? a.first_air_date : a.release_date;
                         const dateB = isTV ? b.first_air_date : b.release_date;
@@ -244,7 +298,7 @@
                     totalPages = 1;
                     currentPage = 1;
                     renderMovies(allResults, false);
-                    statusEl.textContent = `Поиск «${currentQuery}» (${isTV ? 'Сериалы' : 'Фильмы'}): ${getSortLabel(sortVal, isTV)}. Найдено: ${allResults.length} (загружено ${totalAvailable} стр.).`;
+                    statusEl.textContent = `Поиск «${currentQuery}»: найдено ${allResults.length} результатов.`;
                 }
 
             } catch (e) {
@@ -258,18 +312,33 @@
             }
         }
 
-        function getSortLabel(val, isTV) {
-            const map = {
-                'vote_average.desc': 'рейтинг ↓',
-                'vote_average.asc': 'рейтинг ↑',
-                'primary_release_date.desc': 'новые',
-                'primary_release_date.asc': 'старые'
-            };
-            let label = map[val] || val;
-            if (isTV && val.includes('primary_release_date')) {
-                label = val.includes('desc') ? 'новые' : 'старые';
+        // Логика случайного фильма/сериала
+        async function getRandomItem() {
+            loader.style.display = 'block';
+            statusEl.textContent = 'Ищу случайный...';
+            grid.innerHTML = '';
+            try {
+                const isTV = currentMedia === 'tv';
+                const genreId = genreSelect.value;
+                // Выбираем случайную страницу от 1 до 20 (чтобы не упереться в конец списка)
+                const randomPage = Math.floor(Math.random() * 20) + 1;
+                let endpoint = isTV ? '/discover/tv' : '/discover/movie';
+                let params = `language=ru-RU&page=${randomPage}&sort_by=popularity.desc&vote_count.gte=100`;
+                if (genreId) params += `&with_genres=${genreId}`;
+
+                const data = await fetchTMDB(endpoint, params);
+                if (data.results && data.results.length > 0) {
+                    // Берем случайный из списка
+                    const randomItem = data.results[Math.floor(Math.random() * data.results.length)];
+                    showDetails(randomItem.id, currentMedia);
+                } else {
+                    statusEl.textContent = 'Не удалось найти случайный результат.';
+                }
+            } catch (e) {
+                statusEl.textContent = `Ошибка: ${e.message}`;
+            } finally {
+                loader.style.display = 'none';
             }
-            return label;
         }
 
         async function showDetails(id, mediaType) {
@@ -316,22 +385,7 @@
                             </div>
                         </div>`;
                 } else {
-                    const vimeoVideo = videos.find(v => v.site === 'Vimeo');
-                    if (vimeoVideo) {
-                        trailerHtml = `
-                            <div class="trailer-section">
-                                <h3>Трейлер</h3>
-                                <div class="trailer-wrapper">
-                                    <iframe src="https://player.vimeo.com/video/${vimeoVideo.key}" allowfullscreen loading="lazy"></iframe>
-                                </div>
-                            </div>`;
-                    } else {
-                        trailerHtml = `
-                            <div class="trailer-section">
-                                <h3>Трейлер</h3>
-                                <p style="color:#666;">Видео для этого фильма на TMDB не найдено.</p>
-                            </div>`;
-                    }
+                    trailerHtml = `<div class="trailer-section"><h3>Трейлер</h3><p style="color:#666;">Видео не найдено.</p></div>`;
                 }
 
                 let castHtml = '';
@@ -370,6 +424,7 @@
 
         function goHome() {
             searchInput.value = '';
+            genreSelect.value = '';
             sortSelect.value = 'vote_average.desc';
             currentQuery = '';
             currentMode = 'top';
@@ -379,6 +434,7 @@
             currentMedia = 'movie';
             tabBtns.forEach(b => b.classList.remove('active'));
             document.querySelector('.tab-btn[data-tab="movies"]').classList.add('active');
+            updateGenreSelect();
 
             detailsView.style.display = 'none';
             mainView.style.display = 'block';
@@ -406,6 +462,11 @@
                 tabBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentMedia = btn.dataset.tab === 'tv' ? 'tv' : 'movie';
+                
+                // Меняем текст на кнопке случайного выбора
+                randomBtn.textContent = currentMedia === 'tv' ? '🎲 Случайный сериал' : '🎲 Случайный фильм';
+                
+                updateGenreSelect();
                 currentPage = 1;
                 if (searchInput.value.trim()) {
                     currentQuery = searchInput.value.trim();
@@ -418,10 +479,8 @@
             });
         });
 
-        sortSelect.addEventListener('change', () => {
-            currentPage = 1;
-            loadItems(1, false);
-        });
+        sortSelect.addEventListener('change', () => { currentPage = 1; loadItems(1, false); });
+        genreSelect.addEventListener('change', () => { currentPage = 1; loadItems(1, false); });
 
         searchBtn.addEventListener('click', () => {
             const q = searchInput.value.trim();
@@ -431,11 +490,13 @@
             loadItems(1, false);
         });
 
+        randomBtn.addEventListener('click', getRandomItem);
         searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
         homeLink.addEventListener('click', goHome);
         backBtn.addEventListener('click', goHome);
 
-        window.addEventListener('load', () => {
+        window.addEventListener('load', async () => {
+            await loadGenres();
             loadItems(1, false);
             setupInfiniteScroll();
         });
