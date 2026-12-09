@@ -7,10 +7,12 @@
     <title>TopKino — Лучшие фильмы и сериалы</title>
     <meta name="description" content="Каталог лучших фильмов и сериалов с рейтингами, актерами и трейлерами. Смотрите новинки кино онлайн.">
     
+    <!-- Иконка сайта -->
     <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Верификация Admitad (Mitgo) -->
     <meta name="mitgo-verification" content="6a21cdf4-1e7c-4afb-bf7f-a2909fc277fe" />
 
-    <!-- Подключаем современный шрифт -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +31,7 @@
             --bg-color: #0a0a0c;
             --surface-color: rgba(255, 255, 255, 0.05);
             --surface-hover: rgba(255, 255, 255, 0.1);
-            --accent-color: #e50914; /* Красный акцент, как у Netflix */
+            --accent-color: #e50914;
             --accent-hover: #f40612;
             --text-main: #ffffff;
             --text-muted: #a1a1aa;
@@ -51,8 +53,9 @@
 
         .container { max-width: 1400px; margin: 0 auto; }
         
-        /* Шапка */
         header { text-align: center; margin-bottom: 40px; padding-top: 20px; }
+        
+        /* Логотип с иконкой */
         h1 { 
             font-size: 2.8rem; 
             font-weight: 700;
@@ -63,170 +66,90 @@
             cursor: pointer; 
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            gap: 15px;
             transition: opacity 0.3s;
         }
         h1:hover { opacity: 0.8; }
-        h1 span { color: var(--accent-color); -webkit-text-fill-color: var(--accent-color); font-size: 2.2rem; }
-
-        /* Вкладки */
-        .tabs { 
-            display: flex; 
-            justify-content: center; 
-            gap: 15px; 
-            margin-bottom: 30px; 
+        
+        /* Иконка сайта в шапке */
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
+
+        .tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
         .tab-btn { 
-            background: var(--surface-color); 
-            border: 1px solid var(--border-color); 
-            color: var(--text-muted); 
-            padding: 12px 32px; 
-            border-radius: 30px; 
-            cursor: pointer; 
-            font-size: 1rem; 
-            font-weight: 600; 
-            backdrop-filter: blur(var(--glass-blur));
-            transition: all 0.3s ease; 
+            background: var(--surface-color); border: 1px solid var(--border-color); color: var(--text-muted); 
+            padding: 12px 32px; border-radius: 30px; cursor: pointer; font-size: 1rem; font-weight: 600; 
+            backdrop-filter: blur(var(--glass-blur)); transition: all 0.3s ease; 
         }
-        .tab-btn.active { 
-            background: var(--text-main); 
-            color: var(--bg-color); 
-            border-color: var(--text-main);
-            box-shadow: 0 0 15px rgba(255,255,255,0.3);
-        }
-        .tab-btn:hover:not(.active) { 
-            background: var(--surface-hover);
-            color: var(--text-main);
-        }
+        .tab-btn.active { background: var(--text-main); color: var(--bg-color); border-color: var(--text-main); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .tab-btn:hover:not(.active) { background: var(--surface-hover); color: var(--text-main); }
 
-        /* Панель управления */
         .toolbar { 
-            display: flex; 
-            gap: 12px; 
-            justify-content: center; 
-            margin-bottom: 40px; 
-            flex-wrap: wrap; 
-            padding: 20px;
-            background: var(--surface-color);
-            border-radius: 20px;
-            border: 1px solid var(--border-color);
-            backdrop-filter: blur(var(--glass-blur));
+            display: flex; gap: 12px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; 
+            padding: 20px; background: var(--surface-color); border-radius: 20px; border: 1px solid var(--border-color); backdrop-filter: blur(var(--glass-blur));
         }
         
         .toolbar input, .toolbar select { 
-            background: rgba(0,0,0,0.4); 
-            border: 1px solid var(--border-color); 
-            color: var(--text-main); 
-            padding: 12px 20px; 
-            border-radius: 12px; 
-            font-size: 0.95rem; 
-            outline: none; 
-            transition: border 0.3s;
+            background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: var(--text-main); 
+            padding: 12px 20px; border-radius: 12px; font-size: 0.95rem; outline: none; transition: border 0.3s;
         }
         .toolbar input { flex: 1 1 200px; max-width: 300px; cursor: text; }
         .toolbar input:focus, .toolbar select:focus { border-color: var(--accent-color); }
         
         .toolbar button { 
-            background: var(--accent-color); 
-            color: #fff; 
-            border: none; 
-            padding: 12px 25px; 
-            border-radius: 12px; 
-            font-weight: 600; 
-            font-size: 0.95rem; 
-            cursor: pointer; 
-            transition: all 0.3s; 
+            background: var(--accent-color); color: #fff; border: none; padding: 12px 25px; border-radius: 12px; 
+            font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; 
         }
         .toolbar button:hover { background: var(--accent-hover); transform: translateY(-1px); }
         .toolbar button:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
         
-        #randomBtn { 
-            background: transparent; 
-            border: 1px solid var(--text-main); 
-            color: var(--text-main);
-        }
+        #randomBtn { background: transparent; border: 1px solid var(--text-main); color: var(--text-main); }
         #randomBtn:hover { background: var(--text-main); color: var(--bg-color); }
 
         .status { text-align: center; margin-bottom: 20px; color: var(--text-muted); min-height: 24px; font-size: 0.95rem; }
         .status.error { color: #ff4757; }
 
-        /* Сетка карточек */
-        .movie-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
-            gap: 24px; 
-        }
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
         .movie-card { 
-            background: var(--surface-color); 
-            border-radius: 16px; 
-            overflow: hidden; 
-            border: 1px solid var(--border-color); 
-            transition: all 0.3s ease; 
-            display: flex; 
-            flex-direction: column; 
-            cursor: pointer; 
-            position: relative;
+            background: var(--surface-color); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); 
+            transition: all 0.3s ease; display: flex; flex-direction: column; cursor: pointer; position: relative;
         }
-        .movie-card:hover { 
-            transform: translateY(-8px); 
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4); 
-            border-color: rgba(255,255,255,0.3);
-        }
+        .movie-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.3); }
         
         .poster-wrapper { position: relative; aspect-ratio: 2/3; background: #1a1a1a; overflow: hidden; }
         .poster-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
         .movie-card:hover .poster-wrapper img { transform: scale(1.05); }
         
         .poster-placeholder { 
-            width: 100%; height: 100%; 
-            display: flex; align-items: center; justify-content: center; 
-            font-size: 3rem; font-weight: 700; color: rgba(255,255,255,0.1); 
-            background: linear-gradient(135deg, #1f1f23, #0a0a0c); 
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; 
+            font-size: 3rem; font-weight: 700; color: rgba(255,255,255,0.1); background: linear-gradient(135deg, #1f1f23, #0a0a0c); 
         }
         
         .rating-badge { 
-            position: absolute; 
-            top: 12px; 
-            right: 12px; 
-            background: rgba(0,0,0,0.7); 
-            backdrop-filter: blur(4px);
-            color: #fff; 
-            font-weight: 700; 
-            padding: 6px 10px; 
-            border-radius: 8px; 
-            font-size: 0.85rem; 
-            border: 1px solid rgba(255,255,255,0.2);
+            position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+            color: #fff; font-weight: 700; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.2);
         }
-        
         .rating-badge.high { color: #2ecc71; border-color: rgba(46, 204, 113, 0.3); }
 
         .movie-info { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
         .movie-title { 
-            font-size: 1rem; 
-            font-weight: 600; 
-            color: var(--text-main); 
-            line-height: 1.4; 
-            display: -webkit-box; 
-            -webkit-line-clamp: 2; 
-            -webkit-box-orient: vertical; 
-            overflow: hidden; 
+            font-size: 1rem; font-weight: 600; color: var(--text-main); line-height: 1.4; 
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; 
         }
         .movie-year { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
 
-        /* Страница деталей */
         #detailsView { display: none; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
         .details-back { 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 5px; 
-            margin-bottom: 30px; 
-            color: var(--text-muted); 
-            cursor: pointer; 
-            font-size: 1rem; 
-            font-weight: 500;
-            transition: color 0.3s;
+            display: inline-flex; align-items: center; gap: 5px; margin-bottom: 30px; color: var(--text-muted); 
+            cursor: pointer; font-size: 1rem; font-weight: 500; transition: color 0.3s;
         }
         .details-back:hover { color: var(--text-main); }
         
@@ -236,68 +159,35 @@
         
         .details-info { flex: 1; min-width: 280px; display: flex; flex-direction: column; justify-content: center; }
         .details-info h2 { font-size: 2.8rem; margin-bottom: 15px; color: var(--text-main); font-weight: 700; line-height: 1.2; }
-        .details-meta { 
-            color: var(--text-muted); 
-            margin-bottom: 25px; 
-            font-size: 1.1rem; 
-            display: flex; 
-            gap: 15px; 
-            align-items: center;
-        }
+        .details-meta { color: var(--text-muted); margin-bottom: 25px; font-size: 1.1rem; display: flex; gap: 15px; align-items: center; }
         .details-meta span.rating { color: var(--accent-color); font-weight: 700; background: rgba(229, 9, 20, 0.1); padding: 4px 10px; border-radius: 8px; }
         .details-overview { line-height: 1.8; color: #d1d1d6; margin-bottom: 30px; font-size: 1.05rem; max-width: 800px; }
 
-        /* Трейлер */
         .trailer-section { margin-bottom: 40px; }
         .trailer-section h3 { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); border-left: 4px solid var(--accent-color); padding-left: 15px; }
-        .trailer-wrapper { 
-            position: relative; 
-            padding-bottom: 56.25%; 
-            height: 0; 
-            overflow: hidden; 
-            border-radius: 16px; 
-            background: #000; 
-            max-width: 900px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
+        .trailer-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 16px; background: #000; max-width: 900px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .trailer-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 
-        /* Актёры */
         .cast-title { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); border-left: 4px solid var(--accent-color); padding-left: 15px; }
         .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px; }
-        .cast-card { 
-            background: var(--surface-color); 
-            border-radius: 12px; 
-            overflow: hidden; 
-            text-align: center; 
-            border: 1px solid var(--border-color); 
-            transition: transform 0.3s;
-        }
+        .cast-card { background: var(--surface-color); border-radius: 12px; overflow: hidden; text-align: center; border: 1px solid var(--border-color); transition: transform 0.3s; }
         .cast-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
         .cast-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #1a1a1a; }
         .cast-placeholder { aspect-ratio: 2/3; background: #1a1a1a; display: flex; align-items: center; justify-content: center; color: #444; font-size: 2rem; }
         .cast-name { padding: 12px 10px 4px; font-size: 0.9rem; color: var(--text-main); font-weight: 600; }
         .cast-role { padding: 0 10px 12px; font-size: 0.8rem; color: var(--text-muted); }
 
-        /* Загрузка и ошибки */
         .loader { text-align: center; padding: 60px; color: var(--accent-color); font-size: 1.2rem; display: none; font-weight: 500; }
         .no-results { text-align: center; padding: 80px 20px; color: var(--text-muted); grid-column: 1 / -1; font-size: 1.2rem; }
         #infiniteLoader { text-align: center; padding: 40px; color: var(--accent-color); display: none; font-weight: 500;}
 
-        footer { 
-            text-align: center; 
-            margin-top: 80px; 
-            padding: 30px; 
-            color: var(--text-muted); 
-            font-size: 0.85rem; 
-            border-top: 1px solid var(--border-color); 
-        }
+        footer { text-align: center; margin-top: 80px; padding: 30px; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-color); }
         footer a { color: var(--text-main); text-decoration: none; font-weight: 600; }
         footer a:hover { color: var(--accent-color); }
 
-        /* Адаптивность */
         @media (max-width: 768px) {
             h1 { font-size: 2rem; }
+            .header-icon { width: 32px; height: 32px; }
             .details-info h2 { font-size: 2rem; }
             .details-poster { flex: 0 0 100%; max-width: 300px; margin: 0 auto; }
             .toolbar { padding: 15px; }
@@ -308,7 +198,11 @@
 <body>
     <div class="container">
         <header>
-            <h1 id="homeLink"><span>🎬</span> TopKino</h1>
+            <!-- Иконка вместо смайлика -->
+            <h1 id="homeLink">
+                <img src="favicon.png" alt="TopKino Logo" class="header-icon" onerror="this.style.display='none'">
+                TopKino
+            </h1>
         </header>
 
         <div id="mainView">
