@@ -105,19 +105,11 @@
         }
         .hero-video.loaded { opacity: 1; }
 
-        /* МАГИЯ: УВЕЛИЧИВАЕМ ВИДЕО, ЧТОБЫ УБРАТЬ ЛОГОТИПЫ И НАЗВАНИЯ */
         .hero-video iframe, .details-video iframe {
-            width: 100vw;
-            height: 56.25vw; /* 16:9 */
-            min-height: 100vh;
-            min-width: 177.77vh;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            /* ZOOM 1.4 обрезает края: убирает название, канал и логотип YouTube */
-            transform: translate(-50%, -50%) scale(1.4); 
-            pointer-events: none;
-            border: 0;
+            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(1.3);
+            pointer-events: none; border: 0;
         }
 
         .hero-overlay {
@@ -213,12 +205,15 @@
         .details-tags { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
         .tag.rating { background: var(--accent-color); }
-        .details-plot { color: #eee; line-height: 1.6; font-size: 1rem; margin-bottom: 25px; max-width: 800px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
-        .details-credits { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; font-size: 0.95rem; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
-        .details-credits div { color: #ccc; }
+
+        /* НОВАЯ СТРУКТУРА: Описание и кредиты вынесены в отдельный блок */
+        .details-body { padding: 40px 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
+        
+        .details-about { margin-bottom: 50px; }
+        .details-plot { color: #eee; line-height: 1.6; font-size: 1.1rem; margin-bottom: 30px; max-width: 800px; }
+        .details-credits { display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; color: #ccc; }
         .details-credits span { color: white; font-weight: 600; }
 
-        .details-body { padding: 0 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
         .trailer-wrap { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; margin-bottom: 50px; background: #000;}
         .trailer-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
 
@@ -259,9 +254,9 @@
                 flex-direction: column; 
                 align-items: center; 
                 text-align: center; 
-                min-height: 100vh; 
+                min-height: 50vh; 
                 justify-content: flex-end; 
-                padding-bottom: 40px;
+                padding-bottom: 20px;
             }
             
             .details-hero-bg { 
@@ -276,9 +271,11 @@
             .details-info h1 { font-size: 2rem; margin-top: 0; }
             
             .details-body { padding: 20px; }
+            
             .details-tags { justify-content: center; }
-            .details-credits { text-align: center; margin-bottom: 20px; }
-            .details-credits div { display: flex; flex-direction: column; gap: 5px; }
+            .details-about { text-align: center; }
+            .details-plot { font-size: 1rem; margin-bottom: 20px; }
+            .details-credits { align-items: center; margin-bottom: 30px; }
         }
     </style>
 </head>
@@ -325,6 +322,8 @@
         <div class="details-nav">
             <button type="button" class="btn-back" id="backBtn">← Назад в каталог</button>
         </div>
+        
+        <!-- БАННЕР: Только картинка, название, рейтинг, год и жанры -->
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
             <div class="details-video" id="detailVideo"></div>
@@ -334,13 +333,17 @@
                 <div class="details-info">
                     <h1 id="detailTitle"></h1>
                     <div class="details-tags" id="detailTags"></div>
-                    <div class="details-plot" id="detailPlot"></div>
-                    <div class="details-credits" id="detailCredits"></div>
-                    <a href="#" target="_blank" rel="noopener" class="btn-primary" id="detailTmdbBtn" style="text-decoration: none;">Смотреть на TMDB</a>
                 </div>
             </div>
         </div>
+        
+        <!-- КОНТЕНТ ПОД БАННЕРОМ: Описание, режиссер, страна, трейлер, актеры -->
         <div class="details-body">
+            <div class="details-about">
+                <div class="details-plot" id="detailPlot"></div>
+                <div class="details-credits" id="detailCredits"></div>
+            </div>
+            
             <div id="detailTrailer"></div>
             <h2 style="margin-bottom: 20px; font-size: 1.5rem;" id="castTitle">Актеры</h2>
             <div class="scroll-row" id="detailCast"></div>
@@ -895,9 +898,11 @@
                     ? `url(${IMG_ORIGINAL}${data.backdrop_path})`
                     : '';
                 document.getElementById('detailPoster').innerHTML = data.poster_path ? `<img src="${IMG_BASE}${data.poster_path}" alt="${title}">` : '';
+                
+                // БАННЕР: Название
                 document.getElementById('detailTitle').textContent = title || '';
-                document.getElementById('detailPlot').textContent = data.overview || 'Описание отсутствует.';
-
+                
+                // БАННЕР: Жанры, Рейтинг, Год
                 const genres = data.genres ? data.genres.map(g => g.name).join(', ') : '';
                 document.getElementById('detailTags').innerHTML = `
                     <span class="tag rating">★ ${rating}</span>
@@ -905,6 +910,10 @@
                     ${genres ? `<span class="tag">${genres}</span>` : ''}
                 `;
 
+                // ОПИСАНИЕ (под баннером)
+                document.getElementById('detailPlot').textContent = data.overview || 'Описание отсутствует.';
+
+                // РЕЖИССЕР И СТРАНА (под баннером)
                 const countries = data.production_countries ? data.production_countries.map(c => c.name).join(', ') : 'Не указана';
                 let director = 'Не указан';
                 if (!isTV && data.credits) {
