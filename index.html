@@ -53,7 +53,7 @@
         .logo img { height: 32px; border-radius: 8px; }
 
         .nav-links { display: flex; gap: 20px; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
-        .nav-links span { cursor: pointer; transition: color 0.3s; background: none; border: none; font: inherit; color: inherit; padding: 0; }
+        .nav-links span { cursor: pointer; transition: color 0.3s; }
         .nav-links span:hover, .nav-links span.active { color: var(--text-main); }
 
         .header-tools { display: flex; align-items: center; gap: 15px; }
@@ -108,7 +108,7 @@
         .hero-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
             position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-            pointer-events: none;
+            pointer-events: none; /* Убираем клики по ютубу */
         }
 
         .hero-overlay {
@@ -125,8 +125,7 @@
         
         .btn-primary {
             background: var(--accent-color); color: white; border: none; padding: 12px 30px; border-radius: 8px; 
-            font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s;
-            text-decoration: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s;
         }
         .btn-primary:hover { background: var(--accent-hover); }
 
@@ -193,7 +192,7 @@
         .details-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
             position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-            pointer-events: none;
+            pointer-events: none; /* Убираем клики по ютубу */
         }
 
         .details-hero-bg::after { 
@@ -252,6 +251,7 @@
 
             .carousel-btn { display: none; }
 
+            /* ИСПРАВЛЕННЫЙ БЛОК ДЕТАЛЕЙ ДЛЯ ТЕЛЕФОНА */
             .details-hero { 
                 padding: 20px; 
                 flex-direction: column; 
@@ -267,11 +267,21 @@
                 background-position: center top; 
             }
             
-            .details-poster { display: none; }
+            /* Убираем огромный постер */
+            .details-poster { 
+                display: none; 
+            }
             
-            .details-content { flex-direction: column; gap: 20px; width: 100%; }
+            .details-content { 
+                flex-direction: column; 
+                gap: 20px; 
+                width: 100%;
+            }
             
-            .details-info h1 { font-size: 2rem; margin-top: 0; }
+            .details-info h1 { 
+                font-size: 2rem; 
+                margin-top: 0; 
+            }
             
             .details-body { padding: 20px; }
             .details-tags { justify-content: center; }
@@ -353,14 +363,12 @@
         const IMG_ORIGINAL = 'https://image.tmdb.org/t/p/original';
         const IMG_ACTOR = 'https://image.tmdb.org/t/p/w185';
 
-        const isTouchDevice = matchMedia('(pointer: coarse)').matches;
-
         let currentMedia = 'movie';
         let currentGenre = '';
         let currentSort = 'vote_average.desc';
         let savedScrollPosition = 0;
         let isSearching = false;
-
+        
         let genresList = { movie: [], tv: [] };
         let carouselState = {};
 
@@ -413,7 +421,7 @@
         }
 
         /* ============================================================
-           ИНИЦИАЛИЗАЦИЯ
+           ИНИЦИАЛИЗАЦИЯ (пункт 9 — как в исходнике, не трогаю)
         ============================================================ */
         window.addEventListener('load', () => {
             loadGenres().then(() => {
@@ -421,7 +429,6 @@
                 handleRoute();
             });
 
-            // Пункт 9 — как в исходнике: видео включается после mousemove/scroll
             const enableVideo = () => {
                 const video = document.getElementById('heroVideo');
                 if (video && video.innerHTML !== '') {
@@ -437,7 +444,7 @@
         });
 
         /* ============================================================
-           ЖАНРЫ
+           ЖАНРЫ (пункт 2: строго из TMDB по типу медиа)
         ============================================================ */
         async function loadGenres() {
             try {
@@ -452,8 +459,6 @@
             } catch (e) { console.error('Ошибка загрузки жанров', e); }
         }
 
-        // Пункт 2: жанры строго из TMDB для текущего типа медиа.
-        // movie → movie-жанры, tv → tv-жанры (включая «Боевик и приключения» одним чипом).
         function renderGenreBar() {
             const bar = document.getElementById('genreBar');
             if (!bar) return;
@@ -474,7 +479,7 @@
         }
 
         /* ============================================================
-           НАВИГАЦИЯ / РОУТИНГ
+           НАВИГАЦИЯ / РОУТИНГ (пункты 1-4)
         ============================================================ */
         document.getElementById('navMovies').addEventListener('click', () => switchTab('movie'));
         document.getElementById('navTv').addEventListener('click', () => switchTab('tv'));
@@ -483,7 +488,7 @@
             if (currentMedia === media) return;
             currentMedia = media;
             currentGenre = '';
-            currentSort = 'vote_average.desc';
+            currentSort = 'vote_average.desc'; // пункт 7
             isSearching = false;
 
             document.getElementById('navMovies').classList.remove('active');
@@ -502,6 +507,7 @@
         });
 
         document.getElementById('backBtn').addEventListener('click', () => {
+            // пункт 2 — явный возврат в каталог, не уводит с сайта
             if (location.hash) {
                 history.back();
             } else {
@@ -519,7 +525,7 @@
             fetchAndRender();
             window.scrollTo(0, savedScrollPosition || 0);
             if (location.hash) {
-                history.replaceState(null, '', location.pathname + location.search);
+                history.replaceState(null, '', location.pathname + location.search); // пункт 12
             }
         }
 
@@ -600,6 +606,7 @@
         }
 
         async function fetchAndRender() {
+            // пункт 10: отмена предыдущих запросов
             if (renderAbort) renderAbort.abort();
             renderAbort = new AbortController();
             const signal = renderAbort.signal;
@@ -727,6 +734,7 @@
                 }
             } catch (e) {
                 console.error(e);
+                // пункт 11: сообщение об ошибке
                 const loader = document.getElementById(loaderId);
                 if (loader) {
                     loader.textContent = '⚠️ Не удалось загрузить';
@@ -739,7 +747,7 @@
         }
 
         /* ============================================================
-           БАННЕР
+           БАННЕР (пункт 9 — как в исходнике, плюс null-safe рейтинг)
         ============================================================ */
         async function loadHero() {
             if (heroAbort) heroAbort.abort();
@@ -775,6 +783,7 @@
                 const title = item.name || item.title || 'Без названия';
                 const date = item.first_air_date || item.release_date;
                 const year = date ? date.split('-')[0] : '';
+                // пункт 13: null-safe рейтинг
                 const rating = item.vote_average ? item.vote_average.toFixed(1) : '—';
 
                 heroBg.style.backgroundImage = item.backdrop_path
@@ -792,8 +801,6 @@
                         <button type="button" class="btn-primary" onclick="openDetails(${item.id}, '${currentMedia}')">▶ Смотреть инфо</button>
                     </div>
                 `;
-
-                if (isTouchDevice) return; // Пункт 9: как в исходнике
 
                 const videoRes = await tmdbFetch(`https://api.themoviedb.org/3/${currentMedia}/${item.id}/videos?language=ru-RU`, signal);
                 const videoData = await videoRes.json();
@@ -963,7 +970,8 @@
                 if (trailer) trailerHtml = `<div class="trailer-wrap"><iframe src="https://www.youtube.com/embed/${trailer.key}" allowfullscreen></iframe></div>`;
                 document.getElementById('detailTrailer').innerHTML = trailerHtml;
 
-                if (trailer && !isTouchDevice) {
+                // пункт 9: как в исходнике — видео всегда (без isTouchDevice)
+                if (trailer) {
                     detailVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
                     setTimeout(() => {
                         if (signal.aborted) return;
