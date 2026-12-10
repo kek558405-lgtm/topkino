@@ -104,18 +104,20 @@
             overflow: hidden;
         }
         .hero-video.loaded { opacity: 1; }
-        
-        /* ВИДЕО НА ВЕСЬ ЭКРАН (БЕЗ СУЖЕНИЯ И БЕЗ ПОЛОС) */
+
+        /* МАГИЯ: УВЕЛИЧИВАЕМ ВИДЕО, ЧТОБЫ УБРАТЬ ЛОГОТИПЫ И НАЗВАНИЯ */
         .hero-video iframe, .details-video iframe {
-            width: 100%;
-            height: 100%;
+            width: 100vw;
+            height: 56.25vw; /* 16:9 */
+            min-height: 100vh;
+            min-width: 177.77vh;
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 50%;
+            left: 50%;
+            /* ZOOM 1.4 обрезает края: убирает название, канал и логотип YouTube */
+            transform: translate(-50%, -50%) scale(1.4); 
             pointer-events: none;
             border: 0;
-            /* Заполняет весь блок, сохраняя пропорции, лишнее обрезает */
-            object-fit: cover; 
         }
 
         .hero-overlay {
