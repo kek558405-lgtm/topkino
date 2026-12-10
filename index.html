@@ -105,18 +105,20 @@
         }
         .hero-video.loaded { opacity: 1; }
         
-        /* ФИКС YOUTUBE: Увеличиваем iframe, чтобы обрезать интерфейс (название, кнопки) */
-        .hero-video iframe {
-            width: 300vw; 
-            height: 300vh; 
-            min-width: 300vw; 
-            min-height: 300vh;
-            position: absolute; 
-            top: 50%; 
-            left: 50%; 
-            transform: translate(-50%, -50%);
-            pointer-events: none; 
-            border: 0;
+        /* Контейнер для видео через API */
+        .video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        /* Заставляем видео заполнить контейнер */
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .hero-overlay {
@@ -196,20 +198,6 @@
             overflow: hidden;
         }
         .details-video.loaded { opacity: 1; }
-        
-        /* ФИКС YOUTUBE ДЛЯ ДЕТАЛЕЙ */
-        .details-video iframe {
-            width: 300vw; 
-            height: 300vh; 
-            min-width: 300vw; 
-            min-height: 300vh;
-            position: absolute; 
-            top: 50%; 
-            left: 50%; 
-            transform: translate(-50%, -50%);
-            pointer-events: none; 
-            border: 0;
-        }
 
         .details-hero-bg::after { 
             content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
@@ -294,6 +282,8 @@
             .details-credits div { display: flex; flex-direction: column; gap: 5px; }
         }
     </style>
+    <!-- Подключаем официальный API YouTube -->
+    <script src="https://www.youtube.com/iframe_api"></script>
 </head>
 <body>
 
@@ -361,8 +351,6 @@
     </div>
 
     <script>
-        // ⚠️ ВАЖНО: этот токен засвечен. Отзови его в TMDB (Settings → API)
-        // и создай новый. Для продакшена лучше проксировать запросы через бэкенд.
         const TMDB_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MDgxMDQ4NjA3MjMzNjg1ZjQzMDkzMDVkZWVjYzQzOCIsIm5iZiI6MTc5NjgxNjMzMC4wMzksInN1YiI6IjZiMTkzZGNhYzRkNGM5MTEzZWNmYTdiNCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.THV4dscR38ojwxWqLE2IccJoZXkm7g3I1fZaE5qWuTo';
         const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
         const IMG_ORIGINAL = 'https://image.tmdb.org/t/p/original';
@@ -381,6 +369,80 @@
         let heroAbort = null;
         let searchAbort = null;
         let detailsAbort = null;
+
+        // Переменные для плееров YouTube API
+        let heroPlayer = null;
+        let detailPlayer = null;
+        let ytApiReady = false;
+
+        // Коллбэк, который вызывает YouTube API, когда скрипт загружен
+        window.onYouTubeIframeAPIReady = function() {
+            ytApiReady = true;
+            if (window.pendingHeroVideo) initHeroPlayer(window.pendingHeroVideo);
+            if (window.pendingDetailVideo) initDetailPlayer(window.pendingDetailVideo);
+        };
+
+        function initHeroPlayer(videoId) {
+            if (!ytApiReady) { window.pendingHeroVideo = videoId; return; }
+            const container = document.getElementById('heroVideo');
+            container.innerHTML = '<div id="heroPlayerTarget" class="video-container"></div>';
+            container.classList.add('loaded');
+            document.getElementById('heroBg').style.opacity = '0';
+
+            if (heroPlayer && typeof heroPlayer.destroy === 'function') { heroPlayer.destroy(); }
+            
+            heroPlayer = new YT.Player('heroPlayerTarget', {
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1, // Автовоспроизведение
+                    mute: 1,     // Обязательно без звука для автоплея
+                    controls: 0, // Убирает кнопки паузы и стрелочки
+                    showinfo: 0, // Убирает название видео
+                    disablekb: 1,
+                    fs: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                    iv_load_policy: 3,
+                    loop: 1,
+                    playlist: videoId, // Нужно для зацикливания
+                    playsinline: 1 // Чтобы на iPhone не открывалось на весь экран
+                },
+                events: {
+                    'onReady': (event) => { event.target.playVideo(); }
+                }
+            });
+        }
+
+        function initDetailPlayer(videoId) {
+            if (!ytApiReady) { window.pendingDetailVideo = videoId; return; }
+            const container = document.getElementById('detailVideo');
+            container.innerHTML = '<div id="detailPlayerTarget" class="video-container"></div>';
+            container.classList.add('loaded');
+            document.getElementById('detailBg').style.opacity = '0';
+
+            if (detailPlayer && typeof detailPlayer.destroy === 'function') { detailPlayer.destroy(); }
+            
+            detailPlayer = new YT.Player('detailPlayerTarget', {
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1,
+                    mute: 1,
+                    controls: 0,
+                    showinfo: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                    iv_load_policy: 3,
+                    loop: 1,
+                    playlist: videoId,
+                    playsinline: 1
+                },
+                events: {
+                    'onReady': (event) => { event.target.playVideo(); }
+                }
+            });
+        }
 
         const sectionsConfig = {
             movie: [
@@ -425,32 +487,13 @@
             return fetch(url, { headers: { 'Authorization': `Bearer ${TMDB_TOKEN}` }, signal });
         }
 
-        /* ============================================================
-           ИНИЦИАЛИЗАЦИЯ
-        ============================================================ */
         window.addEventListener('load', () => {
             loadGenres().then(() => {
                 renderGenreBar();
                 handleRoute();
             });
-
-            const enableVideo = () => {
-                const video = document.getElementById('heroVideo');
-                if (video && video.innerHTML !== '') {
-                    video.classList.add('loaded');
-                    const bg = document.getElementById('heroBg');
-                    if (bg) bg.style.opacity = '0';
-                }
-                document.removeEventListener('mousemove', enableVideo);
-                document.removeEventListener('scroll', enableVideo);
-            };
-            document.addEventListener('mousemove', enableVideo);
-            document.addEventListener('scroll', enableVideo);
         });
 
-        /* ============================================================
-           ЖАНРЫ
-        ============================================================ */
         async function loadGenres() {
             try {
                 const [movieRes, tvRes] = await Promise.all([
@@ -483,9 +526,6 @@
             fetchAndRender();
         }
 
-        /* ============================================================
-           НАВИГАЦИЯ / РОУТИНГ
-        ============================================================ */
         document.getElementById('navMovies').addEventListener('click', () => switchTab('movie'));
         document.getElementById('navTv').addEventListener('click', () => switchTab('tv'));
 
@@ -567,9 +607,6 @@
             }
         });
 
-        /* ============================================================
-           ПОИСК
-        ============================================================ */
         document.getElementById('searchInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 const q = e.target.value.trim();
@@ -578,9 +615,6 @@
             }
         });
 
-        /* ============================================================
-           СЛУЧАЙНЫЙ
-        ============================================================ */
         document.getElementById('randomBtn').addEventListener('click', async () => {
             try {
                 const endpoint = currentMedia === 'tv' ? '/discover/tv' : '/discover/movie';
@@ -596,9 +630,6 @@
             } catch (e) { console.error(e); }
         });
 
-        /* ============================================================
-           КАТАЛОГ
-        ============================================================ */
         function scrollRow(id, direction) {
             const row = document.getElementById(id);
             if (row) row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: 'smooth' });
@@ -748,9 +779,6 @@
             }
         }
 
-        /* ============================================================
-           БАННЕР
-        ============================================================ */
         async function loadHero() {
             if (heroAbort) heroAbort.abort();
             heroAbort = new AbortController();
@@ -810,22 +838,14 @@
                 const trailer = videoData.results?.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
 
                 if (trailer) {
-                    // Добавлен playsinline=1 и rel=0
-                    heroVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
-                    setTimeout(() => {
-                        if (signal.aborted) return;
-                        heroVideo.classList.add('loaded');
-                        heroBg.style.opacity = '0';
-                    }, 500);
+                    // Инициализируем плеер API
+                    initHeroPlayer(trailer.key);
                 }
             } catch (e) {
                 if (e.name !== 'AbortError') console.error(e);
             }
         }
 
-        /* ============================================================
-           ПОИСК
-        ============================================================ */
         async function performSearch(query) {
             if (searchAbort) searchAbort.abort();
             searchAbort = new AbortController();
@@ -855,9 +875,6 @@
             }
         }
 
-        /* ============================================================
-           РЕНДЕР КАРТОЧЕК
-        ============================================================ */
         function renderRow(items, containerId, append = false, mediaOverride = null) {
             const container = document.getElementById(containerId);
             if (!container) return;
@@ -897,9 +914,6 @@
             else container.innerHTML = html;
         }
 
-        /* ============================================================
-           ДЕТАЛИ
-        ============================================================ */
         async function openDetails(id, mediaType, opts = {}) {
             const pushHistory = opts.pushHistory !== false;
 
@@ -973,13 +987,8 @@
                 document.getElementById('detailTrailer').innerHTML = trailerHtml;
 
                 if (trailer) {
-                    // Добавлен playsinline=1 и rel=0
-                    detailVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
-                    setTimeout(() => {
-                        if (signal.aborted) return;
-                        detailVideo.classList.add('loaded');
-                        document.getElementById('detailBg').style.opacity = '0';
-                    }, 500);
+                    // Инициализируем плеер API для деталей
+                    initDetailPlayer(trailer.key);
                 }
 
                 let cast = isTV && data.aggregate_credits ? data.aggregate_credits.cast : (data.credits ? data.credits.cast : []);
@@ -988,7 +997,7 @@
                 document.getElementById('detailCast').innerHTML = cast.map(a => `
                     <div class="card" style="flex: 0 0 120px; width: 120px; cursor: default;">
                         <div class="card-img-wrap" style="border-radius: 50%; aspect-ratio: 1/1; height: auto; margin-bottom: 10px;">
-                            ${a.profile_path ? `<img src="${IMG_ACTOR}${a.profile_path}" alt="${a.name}" loading="lazy">` : '<div style="height:100%; display:flex; align-items:center; justify-content:center; background:#222; color:#555;">?</div>'}
+                            ${a.profile_path ? `<img src="${IMG_ACTOR}${a.profile_path}" alt="${a.name}" loading="lazy">` : '<div style="height:100%; display:flex; align-items: center; justify-content: center; background:#222; color:#555;">?</div>'}
                         </div>
                         <div style="text-align: center;">
                             <div class="card-title" style="font-size: 0.85rem; white-space: normal;">${a.name}</div>
