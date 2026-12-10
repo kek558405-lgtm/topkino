@@ -105,16 +105,23 @@
         }
         .hero-video.loaded { opacity: 1; }
         
-        .hero-video iframe {
-            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
-            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+        /* --- МАГИЯ ВЫРЕЗАНИЯ КНОПОК --- */
+        /* Мы делаем iframe огромным (200% от ширины/высоты) и центрируем его */
+        .hero-video iframe, .details-video iframe {
+            width: 200vw;
+            height: 200vh;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             pointer-events: none;
+            border: 0;
         }
 
+        /* Легкий градиент для читаемости текста (без затемнения) */
         .hero-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            /* УСИЛИВАЕМ ГРАДИЕНТ, ЧТОБЫ ПЕРЕКРЫТЬ КНОПКИ */
-            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.9) 30%, rgba(11,11,15,0.5) 100%);
+            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.5) 30%, rgba(11,11,15,0) 60%);
             z-index: 3;
         }
 
@@ -189,16 +196,10 @@
             overflow: hidden;
         }
         .details-video.loaded { opacity: 1; }
-        
-        .details-video iframe {
-            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
-            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-            pointer-events: none;
-        }
 
         .details-hero-bg::after { 
             content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.8) 50%, rgba(11,11,15,0.4) 100%); 
+            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.5) 50%, rgba(11,11,15,0.1) 100%); 
             z-index: 3;
         }
         
@@ -239,9 +240,7 @@
             .hero-desc { display: none; }
             .hero-meta { margin-bottom: 8px; font-size: 0.7rem; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
             .btn-primary { padding: 6px 12px; font-size: 0.75rem; }
-            
-            /* УСИЛИВАЕМ ГРАДИЕНТ НА МОБИЛКЕ */
-            .hero-overlay { background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.8) 50%, rgba(11,11,15,0.4) 100%); }
+            .hero-overlay { background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.5) 60%, rgba(11,11,15,0) 100%); }
             
             .main-container { padding: 0 15px 30px 15px; margin-top: 10px; }
             
@@ -416,7 +415,7 @@
                 handleRoute();
             });
 
-            // Плавное включение видео (работает только на ПК)
+            // Плавное включение видео
             const enableVideo = () => {
                 const video = document.getElementById('heroVideo');
                 if (video && video.innerHTML !== '') {
