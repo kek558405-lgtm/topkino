@@ -1,6 +1,6 @@
-Понял вас. Вот полный исправленный код, где на телефоне карточка фильма (детали) растягивается на весь экран, фон занимает всё пространство, а лишний маленький постер убран.
+Понял вас. Я добавил автоматический запуск трейлера на фоне для страницы деталей (внутри карточки фильма/сериала), точно так же, как это работает на главной странице. Видео будет без звука, на весь экран, а поверх него останется текст и кнопки.
 
-Замените ваш index.html на этот код:
+Вот полный исправленный код (замените ваш index.html):
 
 ```html
 <!DOCTYPE html>
@@ -23,7 +23,7 @@
         :root {
             --bg-color: #0b0b0f;
             --surface-color: #16161e;
-            --accent-color: #e50914; /* Красный акцент */
+            --accent-color: #e50914;
             --accent-hover: #f40612;
             --text-main: #ffffff;
             --text-muted: #8b8b99;
@@ -181,21 +181,40 @@
         .btn-back { background: rgba(255,255,255,0.1); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
         .btn-back:hover { background: rgba(255,255,255,0.2); }
 
-        .details-hero { position: relative; min-height: 60vh; padding: 50px 60px; display: flex; align-items: flex-end; }
-        .details-hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center 20%; z-index: 1; }
-        .details-hero-bg::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.6) 50%, rgba(11,11,15,0.3) 100%); }
-        .details-content { position: relative; z-index: 2; display: flex; gap: 40px; align-items: flex-end; width: 100%; max-width: 1200px; }
+        .details-hero { position: relative; min-height: 70vh; padding: 50px 60px; display: flex; align-items: flex-end; overflow: hidden; }
+        
+        .details-hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center 20%; z-index: 1; transition: opacity 0.8s; }
+        
+        /* Видео для страницы деталей */
+        .details-video {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+            opacity: 0; transition: opacity 1s ease-in-out;
+            overflow: hidden;
+        }
+        .details-video.loaded { opacity: 1; }
+        .details-video iframe {
+            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
+            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+        }
+
+        .details-hero-bg::after { 
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.6) 50%, rgba(11,11,15,0.3) 100%); 
+            z-index: 3;
+        }
+        
+        .details-content { position: relative; z-index: 4; display: flex; gap: 40px; align-items: flex-end; width: 100%; max-width: 1200px; }
         .details-poster { flex: 0 0 250px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
         .details-poster img { width: 100%; display: block; }
         
         .details-info { flex: 1; }
-        .details-info h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 15px; text-transform: uppercase; }
+        .details-info h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 15px; text-transform: uppercase; text-shadow: 0 4px 15px rgba(0,0,0,0.8); }
         .details-tags { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
         .tag.rating { background: var(--accent-color); }
-        .details-plot { color: #ccc; line-height: 1.6; font-size: 1rem; margin-bottom: 25px; max-width: 800px; }
-        .details-credits { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; font-size: 0.95rem; }
-        .details-credits div { color: var(--text-muted); }
+        .details-plot { color: #eee; line-height: 1.6; font-size: 1rem; margin-bottom: 25px; max-width: 800px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .details-credits { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; font-size: 0.95rem; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .details-credits div { color: #ccc; }
         .details-credits span { color: white; font-weight: 600; }
 
         .details-body { padding: 0 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
@@ -318,6 +337,9 @@
         </div>
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
+            <!-- Добавлен блок для видео на странице деталей -->
+            <div class="details-video" id="detailVideo"></div>
+            
             <div class="details-content">
                 <div class="details-poster" id="detailPoster"></div>
                 <div class="details-info">
@@ -375,6 +397,7 @@
                 fetchAndRender();
             });
             
+            // Хак для включения видео на главном баннере
             const enableVideo = () => {
                 const video = document.getElementById('heroVideo');
                 if (video && video.innerHTML !== '') {
@@ -733,6 +756,12 @@
             document.getElementById('detailsView').style.display = 'block';
             window.scrollTo(0, 0);
 
+            // Сброс видео на странице деталей
+            const detailVideo = document.getElementById('detailVideo');
+            detailVideo.classList.remove('loaded');
+            detailVideo.innerHTML = '';
+            document.getElementById('detailBg').style.opacity = '1';
+
             try {
                 const isTV = mediaType === 'tv';
                 const appendStr = isTV ? 'aggregate_credits,videos' : 'credits,videos';
@@ -772,10 +801,20 @@
 
                 document.getElementById('detailTmdbBtn').href = `https://www.themoviedb.org/${mediaType}/${id}?language=ru-RU`;
 
+                // Трейлер внизу (как отдельный блок)
                 let trailerHtml = '';
                 const trailer = data.videos?.results.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
                 if (trailer) trailerHtml = `<div class="trailer-wrap"><iframe src="https://www.youtube.com/embed/${trailer.key}" allowfullscreen></iframe></div>`;
                 document.getElementById('detailTrailer').innerHTML = trailerHtml;
+
+                // ВИДЕО НА ФОНЕ ДЕТАЛЕЙ (как на главной)
+                if (trailer) {
+                    detailVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0" frameborder="0"></iframe>`;
+                    setTimeout(() => {
+                        detailVideo.classList.add('loaded');
+                        document.getElementById('detailBg').style.opacity = '0'; // Прячем картинку
+                    }, 500);
+                }
 
                 let cast = isTV && data.aggregate_credits ? data.aggregate_credits.cast : (data.credits ? data.credits.cast : []);
                 cast = cast.slice(0, 15);
