@@ -1,6 +1,6 @@
-Понял вас. Я добавил автоматический запуск трейлера на фоне для страницы деталей (внутри карточки фильма/сериала), точно так же, как это работает на главной странице. Видео будет без звука, на весь экран, а поверх него останется текст и кнопки.
+Понял вас. Нужно убрать элементы управления с фонового видео, сделать так, чтобы не было видно названия канала YouTube, а также исправить наложение текста на фон (сделать подложку, чтобы текст читался, но не перекрывал всё видео). И чтобы всё это работало как на телефоне, так и на компьютере, а также для сериалов.
 
-Вот полный исправленный код (замените ваш index.html):
+Вот полностью готовый код с этими исправлениями:
 
 ```html
 <!DOCTYPE html>
@@ -110,7 +110,8 @@
         }
         .hero-video.loaded { opacity: 1; }
         
-        .hero-video iframe {
+        /* Скрываем элементы управления */
+        .hero-video iframe, .details-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
             position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
         }
@@ -192,9 +193,12 @@
             overflow: hidden;
         }
         .details-video.loaded { opacity: 1; }
+
+        /* ИСПРАВЛЕНИЕ: Убираем элементы управления YouTube и центрируем */
         .details-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; 
             position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+            pointer-events: none;
         }
 
         .details-hero-bg::after { 
@@ -259,8 +263,8 @@
                 flex-direction: column; 
                 align-items: center; 
                 text-align: center; 
-                min-height: 100vh; /* Растягиваем на весь экран */
-                justify-content: flex-end; /* Текст прижимаем к низу */
+                min-height: 100vh; 
+                justify-content: flex-end; 
                 padding-bottom: 40px;
             }
             
@@ -269,7 +273,6 @@
                 background-position: center top; 
             }
             
-            /* Убираем огромный постер, который перекрывает фон */
             .details-poster { 
                 display: none; 
             }
@@ -278,6 +281,10 @@
                 flex-direction: column; 
                 gap: 20px; 
                 width: 100%;
+                background: rgba(11, 11, 15, 0.4); /* Легкая подложка для текста */
+                padding: 20px;
+                border-radius: 16px;
+                backdrop-filter: blur(5px);
             }
             
             .details-info h1 { 
@@ -337,7 +344,6 @@
         </div>
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
-            <!-- Добавлен блок для видео на странице деталей -->
             <div class="details-video" id="detailVideo"></div>
             
             <div class="details-content">
@@ -397,7 +403,6 @@
                 fetchAndRender();
             });
             
-            // Хак для включения видео на главном баннере
             const enableVideo = () => {
                 const video = document.getElementById('heroVideo');
                 if (video && video.innerHTML !== '') {
@@ -682,7 +687,8 @@
                 const trailer = videoData.results.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
                 
                 if (trailer) {
-                    heroVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0" frameborder="0"></iframe>`;
+                    // Убираем элементы управления и делаем прозрачным фон
+                    heroVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
                     setTimeout(() => {
                         heroVideo.classList.add('loaded');
                         document.getElementById('heroBg').style.opacity = '0';
@@ -756,7 +762,6 @@
             document.getElementById('detailsView').style.display = 'block';
             window.scrollTo(0, 0);
 
-            // Сброс видео на странице деталей
             const detailVideo = document.getElementById('detailVideo');
             detailVideo.classList.remove('loaded');
             detailVideo.innerHTML = '';
@@ -807,12 +812,13 @@
                 if (trailer) trailerHtml = `<div class="trailer-wrap"><iframe src="https://www.youtube.com/embed/${trailer.key}" allowfullscreen></iframe></div>`;
                 document.getElementById('detailTrailer').innerHTML = trailerHtml;
 
-                // ВИДЕО НА ФОНЕ ДЕТАЛЕЙ (как на главной)
+                // ВИДЕО НА ФОНЕ ДЕТАЛЕЙ
                 if (trailer) {
-                    detailVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0" frameborder="0"></iframe>`;
+                    // Убираем элементы управления и делаем прозрачным фон
+                    detailVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailer.key}&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
                     setTimeout(() => {
                         detailVideo.classList.add('loaded');
-                        document.getElementById('detailBg').style.opacity = '0'; // Прячем картинку
+                        document.getElementById('detailBg').style.opacity = '0';
                     }, 500);
                 }
 
