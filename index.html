@@ -105,12 +105,19 @@
         }
         .hero-video.loaded { opacity: 1; }
 
-        /* Стандартное растягивание видео (как было изначально) */
+        /* МАГИЯ: УВЕЛИЧИВАЕМ ВИДЕО, ЧТОБЫ УБРАТЬ ЛОГОТИПЫ И НАЗВАНИЯ */
         .hero-video iframe, .details-video iframe {
-            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none; border: 0;
+            width: 100vw;
+            height: 56.25vw; /* 16:9 */
+            min-height: 100vh;
+            min-width: 177.77vh;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            /* ZOOM 1.4 обрезает края: убирает название, канал и логотип YouTube */
+            transform: translate(-50%, -50%) scale(1.4); 
+            pointer-events: none;
+            border: 0;
         }
 
         .hero-overlay {
@@ -180,15 +187,7 @@
         .btn-back { background: rgba(255,255,255,0.1); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
         .btn-back:hover { background: rgba(255,255,255,0.2); }
 
-        /* Высокий баннер для деталей */
-        .details-hero { 
-            position: relative; 
-            min-height: 70vh; 
-            padding: 50px 60px 40px 60px; 
-            display: flex; 
-            align-items: flex-end; 
-            overflow: hidden; 
-        }
+        .details-hero { position: relative; min-height: 70vh; padding: 50px 60px; display: flex; align-items: flex-end; overflow: hidden; }
         
         .details-hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center 20%; z-index: 1; transition: opacity 0.8s; }
         
@@ -201,7 +200,7 @@
 
         .details-hero-bg::after { 
             content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.7) 50%, rgba(11,11,15,0.3) 100%); 
+            background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.6) 50%, rgba(11,11,15,0.3) 100%); 
             z-index: 3;
         }
         
@@ -214,15 +213,12 @@
         .details-tags { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
         .tag.rating { background: var(--accent-color); }
-
-        /* Блок под баннером (описание, трейлер, актеры) */
-        .details-body { padding: 30px 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
-        
-        .details-about { margin-bottom: 40px; }
-        .details-plot { color: #eee; line-height: 1.6; font-size: 1.1rem; margin-bottom: 30px; max-width: 800px; }
-        .details-credits { display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; color: #ccc; }
+        .details-plot { color: #eee; line-height: 1.6; font-size: 1rem; margin-bottom: 25px; max-width: 800px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .details-credits { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; font-size: 0.95rem; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .details-credits div { color: #ccc; }
         .details-credits span { color: white; font-weight: 600; }
 
+        .details-body { padding: 0 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
         .trailer-wrap { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; margin-bottom: 50px; background: #000;}
         .trailer-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
 
@@ -245,8 +241,7 @@
             .hero-desc { display: none; }
             .hero-meta { margin-bottom: 8px; font-size: 0.7rem; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
             .btn-primary { padding: 6px 12px; font-size: 0.75rem; }
-            
-            .hero-overlay { background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.7) 40%, rgba(11,11,15,0) 100%); }
+            .hero-overlay { background: linear-gradient(to top, var(--bg-color) 0%, rgba(11,11,15,0.5) 60%, rgba(11,11,15,0) 100%); }
             
             .main-container { padding: 0 15px 30px 15px; margin-top: 10px; }
             
@@ -259,14 +254,14 @@
 
             .carousel-btn { display: none; }
 
-            /* Мобильный баннер деталей (высокий) */
             .details-hero { 
-                padding: 0 20px 20px 20px; 
+                padding: 20px; 
                 flex-direction: column; 
                 align-items: center; 
                 text-align: center; 
-                min-height: 60vh; /* Вернули высоту */
+                min-height: 100vh; 
                 justify-content: flex-end; 
+                padding-bottom: 40px;
             }
             
             .details-hero-bg { 
@@ -274,26 +269,16 @@
                 background-position: center top; 
             }
             
-            /* Видео на телефоне включено */
-            .details-video { display: block; }
-            
-            /* Постер на телефоне убираем */
             .details-poster { display: none; }
             
-            .details-content { flex-direction: column; gap: 10px; width: 100%; }
+            .details-content { flex-direction: column; gap: 20px; width: 100%; }
             
-            /* Название */
-            .details-info h1 { font-size: 1.8rem; margin: 0; padding: 0; }
+            .details-info h1 { font-size: 2rem; margin-top: 0; }
             
-            /* Теги */
-            .details-tags { justify-content: center; margin-bottom: 0; }
-            .tag { font-size: 0.75rem; padding: 4px 10px; }
-            
-            /* Блок под баннером */
-            .details-body { padding: 20px; background: var(--bg-color); }
-            .details-about { text-align: center; margin-bottom: 30px; }
-            .details-plot { font-size: 1rem; margin-bottom: 20px; }
-            .details-credits { align-items: center; margin-bottom: 30px; }
+            .details-body { padding: 20px; }
+            .details-tags { justify-content: center; }
+            .details-credits { text-align: center; margin-bottom: 20px; }
+            .details-credits div { display: flex; flex-direction: column; gap: 5px; }
         }
     </style>
 </head>
@@ -340,8 +325,6 @@
         <div class="details-nav">
             <button type="button" class="btn-back" id="backBtn">← Назад в каталог</button>
         </div>
-        
-        <!-- БАННЕР: Фон + Видео + Название + Теги -->
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
             <div class="details-video" id="detailVideo"></div>
@@ -351,17 +334,13 @@
                 <div class="details-info">
                     <h1 id="detailTitle"></h1>
                     <div class="details-tags" id="detailTags"></div>
+                    <div class="details-plot" id="detailPlot"></div>
+                    <div class="details-credits" id="detailCredits"></div>
+                    <a href="#" target="_blank" rel="noopener" class="btn-primary" id="detailTmdbBtn" style="text-decoration: none;">Смотреть на TMDB</a>
                 </div>
             </div>
         </div>
-        
-        <!-- ПОД БАННЕРОМ: Описание, Кредиты, Трейлер, Актеры -->
         <div class="details-body">
-            <div class="details-about">
-                <div class="details-plot" id="detailPlot"></div>
-                <div class="details-credits" id="detailCredits"></div>
-            </div>
-            
             <div id="detailTrailer"></div>
             <h2 style="margin-bottom: 20px; font-size: 1.5rem;" id="castTitle">Актеры</h2>
             <div class="scroll-row" id="detailCast"></div>
@@ -916,17 +895,15 @@
                     ? `url(${IMG_ORIGINAL}${data.backdrop_path})`
                     : '';
                 document.getElementById('detailPoster').innerHTML = data.poster_path ? `<img src="${IMG_BASE}${data.poster_path}" alt="${title}">` : '';
-                
                 document.getElementById('detailTitle').textContent = title || '';
-                
+                document.getElementById('detailPlot').textContent = data.overview || 'Описание отсутствует.';
+
                 const genres = data.genres ? data.genres.map(g => g.name).join(', ') : '';
                 document.getElementById('detailTags').innerHTML = `
                     <span class="tag rating">★ ${rating}</span>
                     <span class="tag">${year}</span>
                     ${genres ? `<span class="tag">${genres}</span>` : ''}
                 `;
-
-                document.getElementById('detailPlot').textContent = data.overview || 'Описание отсутствует.';
 
                 const countries = data.production_countries ? data.production_countries.map(c => c.name).join(', ') : 'Не указана';
                 let director = 'Не указан';
