@@ -105,7 +105,7 @@
         }
         .hero-video.loaded { opacity: 1; }
 
-        /* Растягиваем видео и немного увеличиваем (zoom), чтобы скрыть края с кнопками */
+        /* Видео растянуто и увеличено, чтобы скрыть ютубовские кнопки */
         .hero-video iframe, .details-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
             position: absolute; top: 50%; left: 50%;
@@ -180,7 +180,7 @@
         .btn-back { background: rgba(255,255,255,0.1); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
         .btn-back:hover { background: rgba(255,255,255,0.2); }
 
-        /* Баннер деталей */
+        /* Высокий баннер */
         .details-hero { 
             position: relative; 
             min-height: 70vh; 
@@ -259,13 +259,13 @@
 
             .carousel-btn { display: none; }
 
-            /* Мобильный баннер деталей */
+            /* Мобильный баннер деталей (высокий) */
             .details-hero { 
                 padding: 0 20px 20px 20px; 
                 flex-direction: column; 
                 align-items: center; 
                 text-align: center; 
-                min-height: 60vh; /* Вернули нормальную высоту */
+                min-height: 60vh; /* Вернули высоту */
                 justify-content: flex-end; 
             }
             
@@ -277,7 +277,7 @@
             /* Видео на телефоне включено */
             .details-video { display: block; }
             
-            /* Постер на телефоне убираем, чтобы не мешал */
+            /* Постер на телефоне убираем */
             .details-poster { display: none; }
             
             .details-content { flex-direction: column; gap: 10px; width: 100%; }
@@ -341,7 +341,7 @@
             <button type="button" class="btn-back" id="backBtn">← Назад в каталог</button>
         </div>
         
-        <!-- БАННЕР: Фон + Видео + Название + Теги -->
+        <!-- БАННЕР: Видео + Название + Теги -->
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
             <div class="details-video" id="detailVideo"></div>
