@@ -105,11 +105,11 @@
         }
         .hero-video.loaded { opacity: 1; }
 
-        /* Видео растянуто и увеличено, чтобы скрыть ютубовские кнопки */
+        /* Стандартное растягивание видео (как было изначально) */
         .hero-video iframe, .details-video iframe {
             width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
             position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(1.3);
+            transform: translate(-50%, -50%);
             pointer-events: none; border: 0;
         }
 
@@ -180,7 +180,7 @@
         .btn-back { background: rgba(255,255,255,0.1); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
         .btn-back:hover { background: rgba(255,255,255,0.2); }
 
-        /* Высокий баннер */
+        /* Высокий баннер для деталей */
         .details-hero { 
             position: relative; 
             min-height: 70vh; 
@@ -215,7 +215,7 @@
         .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
         .tag.rating { background: var(--accent-color); }
 
-        /* Блок под баннером */
+        /* Блок под баннером (описание, трейлер, актеры) */
         .details-body { padding: 30px 60px 60px 60px; max-width: 1200px; margin: 0 auto; }
         
         .details-about { margin-bottom: 40px; }
@@ -341,7 +341,7 @@
             <button type="button" class="btn-back" id="backBtn">← Назад в каталог</button>
         </div>
         
-        <!-- БАННЕР: Видео + Название + Теги -->
+        <!-- БАННЕР: Фон + Видео + Название + Теги -->
         <div class="details-hero">
             <div class="details-hero-bg" id="detailBg"></div>
             <div class="details-video" id="detailVideo"></div>
