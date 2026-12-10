@@ -1,3 +1,8 @@
+Понял вас. Вот полный исправленный код, где на телефоне карточка фильма (детали) растягивается на весь экран, фон занимает всё пространство, а лишний маленький постер убран.
+
+Замените ваш index.html на этот код:
+
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -18,8 +23,7 @@
         :root {
             --bg-color: #0b0b0f;
             --surface-color: #16161e;
-            /* Заменили фиолетовый на красный */
-            --accent-color: #e50914; 
+            --accent-color: #e50914; /* Красный акцент */
             --accent-hover: #f40612;
             --text-main: #ffffff;
             --text-muted: #8b8b99;
@@ -230,13 +234,42 @@
 
             .carousel-btn { display: none; }
 
-            .details-hero { padding: 20px; flex-direction: column; align-items: center; text-align: center; min-height: auto; }
-            .details-poster { flex: 0 0 180px; margin-bottom: -40px; z-index: 3; }
-            .details-content { flex-direction: column; gap: 20px; }
-            .details-info h1 { font-size: 2rem; margin-top: 40px; }
+            /* ИСПРАВЛЕННЫЙ БЛОК ДЕТАЛЕЙ ДЛЯ ТЕЛЕФОНА */
+            .details-hero { 
+                padding: 20px; 
+                flex-direction: column; 
+                align-items: center; 
+                text-align: center; 
+                min-height: 100vh; /* Растягиваем на весь экран */
+                justify-content: flex-end; /* Текст прижимаем к низу */
+                padding-bottom: 40px;
+            }
+            
+            .details-hero-bg { 
+                background-size: cover; 
+                background-position: center top; 
+            }
+            
+            /* Убираем огромный постер, который перекрывает фон */
+            .details-poster { 
+                display: none; 
+            }
+            
+            .details-content { 
+                flex-direction: column; 
+                gap: 20px; 
+                width: 100%;
+            }
+            
+            .details-info h1 { 
+                font-size: 2rem; 
+                margin-top: 0; 
+            }
+            
             .details-body { padding: 20px; }
             .details-tags { justify-content: center; }
-            .details-credits { text-align: left; }
+            .details-credits { text-align: center; margin-bottom: 20px; }
+            .details-credits div { display: flex; flex-direction: column; gap: 5px; }
         }
     </style>
 </head>
@@ -764,3 +797,4 @@
     </script>
 </body>
 </html>
+```
