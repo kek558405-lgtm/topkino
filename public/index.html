@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TOPKINO — все фильмы и сериалы онлайн в 4K</title>
+<meta name="description" content="TOPKINO: смотрите полные фильмы и все сезоны сериалов онлайн в 4K. Бесконечный каталог со всех источников." />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+  :root{
+    --red:#E50914; --red-h:#F40612; --bg:#000000; --card:#141414; --card2:#181818;
+    --line:rgba(255,255,255,.1); --txt:#f5f5f5; --muted:#a1a1aa; --muted2:#71717a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:hidden}
+  ::-webkit-scrollbar{width:8px;height:6px}
+  ::-webkit-scrollbar-track{background:#000}
+  ::-webkit-scrollbar-thumb{background:#27272a;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--red)}
+  button{font-family:inherit;cursor:pointer}
+  .disp{font-family:Impact,'Arial Black',sans-serif;letter-spacing:.14em}
+
+  /* ===== Header ===== */
+  header{position:fixed;inset:0 0 auto 0;z-index:50;background:linear-gradient(#000c, #0000);transition:background .3s}
+  header.solid{background:#000e;border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:12px 20px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand svg{height:40px;width:40px;border-radius:10px;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(229,9,20,.35)}
+  .brand span{font-size:26px;color:var(--red);text-shadow:0 2px 12px rgba(229,9,20,.5)}
+  nav{display:flex;gap:4px}
+  nav button{background:none;border:0;color:#d4d4d8;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px}
+  nav button:hover{color:#fff;background:#ffffff12}
+  nav button.on{color:var(--red)}
+  .search{margin-left:auto;position:relative;width:min(320px,42vw)}
+  .search input{width:100%;background:#141414f2;border:1px solid var(--line);border-radius:10px;color:#fff;padding:9px 12px 9px 34px;font-size:13px;outline:none}
+  .search input:focus{border-color:var(--red)}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#71717a}
+  .fullsite{background:none;border:1px solid var(--line);color:#d4d4d8;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;text-decoration:none;white-space:nowrap}
+  .fullsite:hover{border-color:var(--red);color:#fff}
+
+  /* ===== Hero ===== */
+  .hero{position:relative;min-height:640px;height:78vh;max-height:820px;overflow:hidden}
+  .hero video,.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .shade{position:absolute;inset:0;background:
+    linear-gradient(90deg,#000 8%,#000a 45%,#0000 75%),
+    linear-gradient(0deg,#000 4%,#0000 40%)}
+  .hero .inner{position:relative;z-index:2;max-width:1440px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 20px 46px;gap:14px}
+  .badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}
+  .pill{background:var(--red);color:#fff;font-weight:800;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em}
+  .pill.rate{background:#16a34a;color:#052e16;font-family:ui-monospace,monospace}
+  .pill.ghost{background:#000a;border:1px solid var(--line);color:#e4e4e7;font-family:ui-monospace,monospace}
+  .pill.q{border:1px solid rgba(229,9,20,.5);background:rgba(229,9,20,.15);color:var(--red-h);font-family:ui-monospace,monospace;font-weight:700}
+  .hero h1{font-size:clamp(30px,5vw,58px);line-height:1.04;font-weight:900;text-shadow:0 6px 30px #000}
+  .hero .sub{color:#d4d4d8;font-size:14px;max-width:640px}
+  .hero .tag{color:var(--red-h);font-style:italic;font-size:14px;font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:800}
+  .btn.red{background:var(--red);color:#fff}
+  .btn.red:hover{background:var(--red-h)}
+  .btn.dark{background:#ffffff1f;border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(6px)}
+  .btn.dark:hover{background:#ffffff30}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .hero-thumbs{display:flex;gap:10px;margin-top:8px}
+  .hero-thumbs button{position:relative;width:150px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.75;padding:0;background:#000}
+  .hero-thumbs button.on{border-color:var(--red);opacity:1}
+  .hero-thumbs img{width:100%;height:100%;object-fit:cover}
+  .hero-thumbs b{position:absolute;left:6px;bottom:5px;font-size:10px;color:#fff;text-shadow:0 1px 4px #000;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ===== Layout ===== */
+  main{max-width:1440px;margin:0 auto;padding:26px 20px 80px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:26px}
+  .panel h2{font-size:17px;font-weight:800;margin-bottom:2px}
+  .panel .hint{color:var(--muted2);font-size:12px;margin-bottom:12px}
+  .rowlbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2);margin:12px 0 8px;display:block}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:#d4d4d8;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+  .chip:hover{border-color:#ffffff40;color:#fff}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:6px}
+  select{background:#000;border:1px solid var(--line);color:#fff;border-radius:10px;padding:9px 10px;font-size:13px;outline:none;width:100%}
+  select:focus{border-color:var(--red)}
+
+  /* ===== Grid ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+  @media(min-width:1200px){.grid{grid-template-columns:repeat(6,1fr)}}
+  .card{position:relative;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer}
+  .card:hover{transform:translateY(-5px);border-color:rgba(229,9,20,.6);box-shadow:0 16px 40px #000c;z-index:2}
+  .card .poster{aspect-ratio:2/3;width:100%;object-fit:cover;display:block;background:#0a0a0a}
+  .card .rate{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-family:ui-monospace,monospace;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+  .card .src{position:absolute;top:8px;right:8px;background:#000b;border:1px solid rgba(229,9,20,.4);color:var(--red-h);font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;text-transform:uppercase}
+  .card .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;opacity:0;transition:opacity .2s}
+  .card:hover .play{opacity:1}
+  .card .play i{width:52px;height:52px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(229,9,20,.6)}
+  .card .play svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+  .card .meta{padding:9px 10px 11px}
+  .card .meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta span{font-size:11px;color:var(--muted2);font-family:ui-monospace,monospace}
+  .skel{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(100deg,#141414 40%,#1f1f1f 50%,#141414 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .loadmore{display:flex;justify-content:center;padding:30px 0 6px}
+  .loadmore button{background:var(--card);border:1px solid rgba(229,9,20,.5);color:var(--red-h);font-weight:800;border-radius:12px;padding:13px 26px;font-size:14px}
+  .loadmore button:hover{background:var(--red);color:#fff}
+  .empty{text-align:center;color:var(--muted2);padding:60px 0;font-size:14px}
+  .count{color:var(--muted2);font-size:12px;margin-left:8px}
+
+  footer{border-top:1px solid var(--line);padding:26px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;max-width:1440px;margin:0 auto;color:var(--muted2);font-size:12px}
+  footer .brand span{font-size:20px}
+  footer .brand svg{height:30px;width:30px}
+
+  /* ===== Player modal ===== */
+  .modal{position:fixed;inset:0;z-index:100;background:#000d;backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:24px 16px}
+  .modal.open{display:block}
+  .mbox{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .mhead h3{font-size:17px}
+  .mhead .x{background:#ffffff12;border:1px solid var(--line);color:#d4d4d8;border-radius:8px;width:34px;height:34px;font-size:16px}
+  .mhead .x:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .vwrap{position:relative;background:#000;aspect-ratio:16/9}
+  .vwrap video,.vwrap iframe{width:100%;height:100%;border:0;background:#000}
+  .vwrap.full{position:fixed;inset:0;z-index:200;aspect-ratio:auto}
+  .vwrap .vload{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--red-h);font-size:13px;font-weight:700;background:#000c}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid #E5091433;border-top-color:var(--red);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#0d0d0d}
+  .vbar .lbl{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted2);letter-spacing:.08em}
+  .srv{background:#000;border:1px solid var(--line);color:#d4d4d8;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700}
+  .srv.on{border-color:var(--red);background:rgba(229,9,20,.2);color:#fff}
+  .vbar select{width:auto;background:#000;padding:7px 8px;font-size:12px}
+  .vbar .fs{margin-left:auto;background:#ffffff12;border:1px solid var(--line);color:#fff;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:800}
+  .vbar .fs:hover{background:var(--red)}
+  .eps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;max-height:180px;overflow-y:auto;border-bottom:1px solid var(--line)}
+  .eps button{background:#000;border:1px solid var(--line);color:#d4d4d8;border-radius:9px;padding:7px 12px;font-size:12px;font-family:ui-monospace,monospace}
+  .eps button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .minfo{padding:14px 18px 20px;color:var(--muted);font-size:13px;line-height:1.55}
+  .minfo b{color:#fff}
+  .minfo .genres{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .minfo .genres i{font-style:normal;background:#ffffff10;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;color:#d4d4d8}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="hwrap">
+    <a class="brand" href="/index.html">
+      <svg viewBox="0 0 512 512" aria-label="TopKino кот">
+        <rect width="512" height="512" rx="104" fill="#ffffff"/>
+        <g fill="#0b0b0b">
+          <path d="M122 254 L96 78 L240 188 Z"/><path d="M390 254 L416 78 L272 188 Z"/>
+          <ellipse cx="256" cy="322" rx="170" ry="142"/>
+        </g>
+        <circle cx="197" cy="302" r="31" fill="#fff"/><circle cx="213" cy="291" r="27" fill="#0b0b0b"/>
+        <circle cx="315" cy="302" r="31" fill="#fff"/><circle cx="299" cy="291" r="27" fill="#0b0b0b"/>
+        <path d="M240 346 L272 346 L256 366 Z" fill="#fff"/>
+        <path d="M256 376 C245 408 212 430 199 452 C235 476 277 476 313 452 C300 430 267 408 256 376 Z" fill="#fff"/>
+        <g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none">
+          <path d="M176 386 L110 374"/><path d="M182 412 L116 420"/><path d="M198 434 L146 458"/>
+          <path d="M336 386 L402 374"/><path d="M330 412 L396 420"/><path d="M314 434 L366 458"/>
+        </g>
+      </svg>
+      <span class="disp">TOPKINO</span>
+    </a>
+    <nav id="tabs">
+      <button data-tab="movie" class="on">Фильмы</button>
+      <button data-tab="series">Сериалы</button>
+      <button data-tab="all">Весь каталог</button>
+    </nav>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Фильм, сериал или tt0816692..." />
+    </div>
+    <a class="fullsite" href="/">Полная версия сайта →</a>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <video id="heroVideo" autoplay muted loop playsinline></video>
+  <div class="shade"></div>
+  <div class="inner">
+    <div class="badge-row" id="heroBadges"></div>
+    <h1 id="heroTitle">TOPKINO</h1>
+    <p class="tag" id="heroTag"></p>
+    <p class="sub" id="heroDesc"></p>
+    <div class="cta">
+      <button class="btn red" id="heroPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Смотреть</button>
+      <button class="btn dark" id="heroMute">Звук трейлера: выкл</button>
+      <a class="btn dark" id="heroPage" href="#">Страница тайтла →</a>
+    </div>
+    <div class="hero-thumbs" id="heroThumbs"></div>
+  </div>
+</section>
+
+<main>
+  <section class="panel">
+    <h2>Каталог: жанры, рейтинг и новизна</h2>
+    <p class="hint">Бесконечная лента фильмов и сериалов со всех источников — прокручивайте вниз, подгружается автоматически.</p>
+    <span class="rowlbl">Жанры</span>
+    <div class="chips" id="genres"></div>
+    <span class="rowlbl">Фильтр рейтинга</span>
+    <div class="chips" id="ratings"></div>
+    <div class="fgrid" style="margin-top:14px">
+      <div><span class="rowlbl">Новизна (год выхода)</span><select id="recency"></select></div>
+      <div><span class="rowlbl">Сортировка</span><select id="sort">
+        <option value="newest">Сначала новые</option>
+        <option value="rating">По рейтингу</option>
+        <option value="popular">По популярности</option>
+        <option value="title">По алфавиту</option>
+      </select></div>
+    </div>
+  </section>
+
+  <h2 style="font-size:20px;font-weight:900;margin:4px 0 14px" id="gridTitle">Фильмы — бесконечная лента<span class="count" id="count"></span></h2>
+  <div class="grid" id="grid"></div>
+  <div class="loadmore" id="lmWrap"><button id="lmBtn">Загрузить ещё ⬇</button></div>
+  <div class="empty" id="empty" style="display:none">Ничего не найдено. Ослабьте фильтры.</div>
+  <div id="sentinel"></div>
+</main>
+
+<footer>
+  <a class="brand" href="/index.html">
+    <svg viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#fff"/><g fill="#0b0b0b"><path d="M122 254 L96 78 L240 188 Z"/><path d="M390 254 L416 78 L272 188 Z"/><ellipse cx="256" cy="322" rx="170" ry="142"/></g><circle cx="197" cy="302" r="31" fill="#fff"/><circle cx="213" cy="291" r="27" fill="#0b0b0b"/><circle cx="315" cy="302" r="31" fill="#fff"/><circle cx="299" cy="291" r="27" fill="#0b0b0b"/><path d="M240 346 L272 346 L256 366 Z" fill="#fff"/><path d="M256 376 C245 408 212 430 199 452 C235 476 277 476 313 452 C300 430 267 408 256 376 Z" fill="#fff"/><g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M176 386 L110 374"/><path d="M182 412 L116 420"/><path d="M198 434 L146 458"/><path d="M336 386 L402 374"/><path d="M330 412 L396 420"/><path d="M314 434 L366 458"/></g></svg>
+    <span class="disp">TOPKINO</span>
+  </a>
+  <span>Чёрно-красный онлайн-кинотеатр • Полные фильмы и все серии прямо на странице</span>
+  <a href="/" style="color:var(--red-h);font-weight:700;text-decoration:none">Основной сайт →</a>
+</footer>
+
+<!-- ===== Player modal ===== -->
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3 id="mTitle">Просмотр</h3>
+      <button class="x" id="mClose" title="Закрыть (Esc)">✕</button>
+    </div>
+    <div class="vwrap" id="vwrap">
+      <video id="vid" playsinline controls crossorigin="anonymous"></video>
+      <div class="vload" id="vload" style="display:none"><div class="spin"></div>Подключение прямого потока 1080p...</div>
+    </div>
+    <div class="vbar">
+      <span class="lbl">Серверы</span>
+      <div class="chips" id="servers" style="max-width:52%"></div>
+      <span class="lbl">Озвучка</span><select id="audioSel"></select>
+      <span class="lbl">Качество</span><select id="qualSel"></select>
+      <span class="lbl">Субтитры</span><select id="subSel"></select>
+      <button class="fs" id="fsBtn">⛶ Во весь экран</button>
+    </div>
+    <div class="eps" id="eps" style="display:none"></div>
+    <div class="minfo" id="mInfo"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var GENRES = ["Все жанры","Фантастика","Боевик","Триллер","Драма","Детектив","Фэнтези","Приключения","Комедия","Криминал","Анимация"];
+  var RATINGS = [["all","Любой",0],["7","★ 7.0+",7],["8","★ 8.0+",8],["8.5","★ 8.5+",8.5],["9","★ 9.0+",9]];
+  var RECENCY = [["all","За всё время",null,null],["new","Новинки 2025–2026",2025,2026],["fresh","2023–2024",2023,2024],["2020","2020–2022",2020,2022],["2010","2010–2019",2010,2019],["classic","Классика (до 2010)",null,2009]];
+  var SRC = {yts:"Global HD",tvmaze:"TVmaze",archive:"MP4 Архив",imdb:"IMDb",kinosfera:"TopKino 4K"};
+  var FALLBACK_POSTER = "https://images.pexels.com/photos/7672879/pexels-photo-7672879.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=900&w=600";
+
+  var state = { tab:"movie", genre:"Все жанры", ratingId:"all", minRating:0, recId:"all", yFrom:null, yTo:null, sort:"newest", search:"", page:1, limit:24, hasMore:true, loading:false, items:[] };
+  var seen = {};
+  var grid = document.getElementById("grid"), sentinel = document.getElementById("sentinel");
+
+  function qs(){
+    var p = new URLSearchParams();
+    p.set("tab", state.tab); p.set("source","all");
+    p.set("genre", state.genre === "Все жанры" ? "all" : state.genre);
+    p.set("minRating", String(state.minRating));
+    if(state.yFrom) p.set("yearFrom", String(state.yFrom));
+    if(state.yTo) p.set("yearTo", String(state.yTo));
+    p.set("sort", state.sort);
+    if(state.search) p.set("search", state.search);
+    p.set("page", String(state.page));
+    p.set("limit", String(state.limit));
+    return p.toString();
+  }
+
+  function badgeHTML(it){
+    return '<span class="pill">'+(it.type==="series"?"Сериал":"Фильм")+'</span>'
+      +'<span class="pill rate">★ '+Number(it.rating).toFixed(1)+'</span>'
+      +'<span class="pill ghost">'+it.releaseYear+'</span>'
+      +'<span class="pill q">'+(it.quality||"HD")+'</span>'
+      +'<span class="pill ghost">'+(it.ageRating||"16+")+'</span>'
+      +(it.type==="series"?'<span class="pill ghost">'+(it.seasonsCount||1)+' сез. • '+(it.episodesCount||10)+' сер.</span>':'<span class="pill ghost">'+(it.durationMinutes||120)+' мин</span>');
+  }
+
+  function setHero(items){
+    var feat = items.filter(function(i){return i.isFeaturedBanner;});
+    var pool = feat.length ? feat : items.slice(0,4);
+    if(!pool.length) return;
+    window.__heroPool = pool;
+    applyHero(pool[0], 0);
+    var th = document.getElementById("heroThumbs");
+    th.innerHTML = "";
+    pool.slice(0,4).forEach(function(it, idx){
+      var b = document.createElement("button");
+      b.className = idx===0?"on":"";
+      b.innerHTML = '<img src="'+(it.backdropUrl||it.posterUrl||FALLBACK_POSTER)+'" onerror="this.src=\''+FALLBACK_POSTER+'\'"/><b>'+esc(it.title)+'</b>';
+      b.onclick = function(){ applyHero(it, idx); };
+      th.appendChild(b);
+    });
+  }
+
+  function applyHero(it, idx){
+    var v = document.getElementById("heroVideo");
+    var src = it.trailerUrl || it.videoUrl;
+    if(v.getAttribute("src") !== src){ v.src = src; v.play().catch(function(){}); }
+    document.getElementById("heroBadges").innerHTML = badgeHTML(it);
+    document.getElementById("heroTitle").textContent = it.title;
+    document.getElementById("heroTag").textContent = "«"+(it.tagline||"")+"»";
+    document.getElementById("heroDesc").textContent = (it.description||"").slice(0, 260);
+    document.getElementById("heroPage").href = "/watch/"+it.slug;
+    window.__heroItem = it;
+    var ths = document.querySelectorAll("#heroThumbs button");
+    ths.forEach(function(t,i){ t.className = i===idx?"on":""; });
+  }
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  function cardHTML(it){
+    var key = it.imdbId ? "imdb:"+it.imdbId : "slug:"+it.slug;
+    return '<div class="card" data-key="'+key+'" data-slug="'+esc(it.slug)+'">'
+      +'<img class="poster" loading="lazy" src="'+(it.posterUrl||FALLBACK_POSTER)+'" onerror="this.onerror=null;this.src=\''+FALLBACK_POSTER+'\'"/>'
+      +'<span class="rate">★ '+Number(it.rating).toFixed(1)+'</span>'
+      +'<span class="src">'+(SRC[it.sourceProvider]||it.sourceProvider||"")+'</span>'
+      +'<div class="play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div>'
+      +'<div class="meta"><b>'+esc(it.title)+'</b><span>'+it.releaseYear+' • '+esc((it.genres||[]).slice(0,2).join(", "))+' • '+(it.type==="series"?"сериал":"фильм")+'</span></div>'
+      +'</div>';
+  }
+
+  function renderAppend(items){
+    var frag = document.createDocumentFragment();
+    var tmp = document.createElement("div");
+    items.forEach(function(it){
+      var key = it.imdbId ? "imdb:"+it.imdbId : "slug:"+it.slug;
+      if(seen[key]) return; seen[key]=1;
+      tmp.innerHTML = cardHTML(it);
+      var el = tmp.firstChild;
+      el.onclick = function(){ openPlayer(it); };
+      frag.appendChild(el);
+    });
+    grid.appendChild(frag);
+    document.getElementById("count").textContent = " — загружено "+Object.keys(seen).length;
+  }
+
+  function skeletons(n){
+    for(var i=0;i<n;i++){ var d=document.createElement("div"); d.className="skel"; grid.appendChild(d); }
+  }
+  function clearSkels(){ grid.querySelectorAll(".skel").forEach(function(e){e.remove();}); }
+
+  async function load(reset){
+    if(state.loading) return;
+    state.loading = true;
+    document.getElementById("lmBtn").textContent = "Загрузка...";
+    if(reset){ state.page = 1; seen = {}; grid.innerHTML = ""; skeletons(12); }
+    try{
+      var r = await fetch("/api/discover?"+qs());
+      var d = await r.json();
+      clearSkels();
+      var items = d.items||[];
+      state.hasMore = !!d.hasMore;
+      if(reset && state.page===1) setHero(items);
+      renderAppend(items);
+      state.page++;
+      document.getElementById("empty").style.display = (Object.keys(seen).length===0) ? "block":"none";
+      var lm = document.getElementById("lmWrap");
+      lm.style.display = state.hasMore ? "flex":"none";
+    }catch(e){
+      clearSkels();
+      if(reset){ grid.innerHTML = '<div class="empty">Ошибка загрузки каталога. Обновите страницу.</div>'; }
+    }
+    state.loading = false;
+    document.getElementById("lmBtn").textContent = "Загрузить ещё ⬇";
+  }
+
+  function reload(){ load(true); }
+
+  // ===== Filters UI =====
+  var g = document.getElementById("genres");
+  GENRES.forEach(function(name){
+    var b = document.createElement("button");
+    b.className = "chip"+(name===state.genre?" on":"");
+    b.textContent = name;
+    b.onclick = function(){
+      state.genre = name;
+      g.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");});
+      b.classList.add("on"); reload();
+    };
+    g.appendChild(b);
+  });
+  var rr = document.getElementById("ratings");
+  RATINGS.forEach(function(rr2){
+    var b = document.createElement("button");
+    b.className = "chip"+(rr2[0]===state.ratingId?" on":"");
+    b.textContent = rr2[1];
+    b.onclick = function(){
+      state.ratingId = rr2[0]; state.minRating = rr2[2];
+      rr.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");});
+      b.classList.add("on"); reload();
+    };
+    rr.appendChild(b);
+  });
+  var rec = document.getElementById("recency");
+  RECENCY.forEach(function(rc){
+    var o = document.createElement("option");
+    o.value = rc[0]; o.textContent = rc[1];
+    rec.appendChild(o);
+  });
+  rec.onchange = function(){
+    var rc = RECENCY.find(function(x){return x[0]===rec.value;});
+    state.recId = rec.value; state.yFrom = rc[2]; state.yTo = rc[3];
+    reload();
+  };
+  document.getElementById("sort").onchange = function(e){ state.sort = e.target.value; reload(); };
+
+  var qTimer=null;
+  document.getElementById("q").addEventListener("input", function(e){
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ state.search = e.target.value.trim(); reload(); }, 400);
+  });
+
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      state.tab = b.dataset.tab;
+      var t = {movie:"Фильмы", series:"Сериалы", all:"Весь каталог"}[state.tab];
+      document.getElementById("gridTitle").firstChild.textContent = t+" — бесконечная лента";
+      reload();
+    };
+  });
+
+  document.getElementById("lmBtn").onclick = function(){ load(false); };
+  var io = new IntersectionObserver(function(es){
+    if(es[0].isIntersecting && state.hasMore && !state.loading) load(false);
+  }, {rootMargin:"600px"});
+  io.observe(sentinel);
+
+  window.addEventListener("scroll", function(){
+    document.getElementById("hdr").classList.toggle("solid", window.scrollY > 40);
+  });
+
+  // ===== Hero controls =====
+  var hv = document.getElementById("heroVideo");
+  document.getElementById("heroMute").onclick = function(){
+    hv.muted = !hv.muted;
+    if(!hv.muted && hv.paused) hv.play().catch(function(){});
+    this.textContent = "Звук трейлера: " + (hv.muted ? "выкл" : "вкл");
+  };
+  document.getElementById("heroPlay").onclick = function(){
+    if(window.__heroItem) openPlayer(window.__heroItem);
+  };
+
+  // ===== Player modal =====
+  var modal = document.getElementById("modal"), vid = document.getElementById("vid"),
+      vwrap = document.getElementById("vwrap"), vload = document.getElementById("vload"),
+      serversEl = document.getElementById("servers"), epsEl = document.getElementById("eps"),
+      audioSel = document.getElementById("audioSel"), qualSel = document.getElementById("qualSel"),
+      subSel = document.getElementById("subSel");
+  var hls = null, curItem = null, curStreams = [], curServer = 0, curSeason = 1, curEpisode = 1;
+
+  function looksHls(url){ return /\.m3u8(\?|$)/i.test(url) || (url.indexOf("/api/stream-proxy")===0); }
+
+  function playStream(srv){
+    curServer = srv;
+    var s = curStreams[srv]; if(!s) return;
+    serversEl.querySelectorAll("button").forEach(function(b,i){ b.classList.toggle("on", i===srv); });
+    vload.style.display = "flex";
+    if(hls){ hls.destroy(); hls = null; }
+    vid.removeAttribute("src"); vid.load();
+    if(s.kind === "iframe"){
+      // replace video with iframe
+      var ifr = document.getElementById("viframe");
+      if(!ifr){ ifr = document.createElement("iframe"); ifr.id="viframe"; ifr.setAttribute("allow","autoplay; fullscreen; picture-in-picture"); ifr.setAttribute("allowfullscreen",""); vwrap.appendChild(ifr); }
+      vid.style.display="none"; ifr.style.display="block"; ifr.src = s.url;
+      vload.style.display="none";
+      return;
+    }
+    var ifr2 = document.getElementById("viframe"); if(ifr2){ ifr2.style.display="none"; ifr2.removeAttribute("src"); }
+    vid.style.display="block";
+    if(s.kind === "hls" && window.Hls && Hls.isSupported()){
+      hls = new Hls({enableWorker:true, backBufferLength:90});
+      hls.loadSource(s.url); hls.attachMedia(vid);
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){
+        vload.style.display="none";
+        audioSel.innerHTML=""; qualSel.innerHTML=""; subSel.innerHTML='<option value="-1">Выкл</option>';
+        (hls.audioTracks||[]).forEach(function(t,i){
+          var o=document.createElement("option"); o.value=i; o.textContent=t.name||("Дорожка "+(i+1)); audioSel.appendChild(o);
+        });
+        var seenH={};
+        var auto=document.createElement("option"); auto.value="-1"; auto.textContent="Авто (макс.)"; qualSel.appendChild(auto);
+        hls.levels.forEach(function(l,i){
+          var h=l.height||0; if(h>0 && !seenH[h]){ seenH[h]=1; var o=document.createElement("option"); o.value=i; o.textContent=h+"p"; qualSel.appendChild(o); }
+        });
+        (hls.subtitleTracks||[]).forEach(function(t,i){
+          var o=document.createElement("option"); o.value=i; o.textContent=t.name||t.lang||("Суб "+(i+1)); subSel.appendChild(o);
+        });
+        // prefer RUS dub
+        var rus = (hls.audioTracks||[]).findIndex(function(t){ return /rus|рус|дубляж|многоголос|lostfilm|jaskier|неваф/i.test((t.name||"")+" "+(t.lang||"")); });
+        if(rus>=0){ hls.audioTrack = rus; audioSel.value = String(rus); }
+        vid.play().catch(function(){});
+      });
+      hls.on(Hls.Events.ERROR, function(_e, data){
+        if(data.fatal){
+          if(data.type===Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+          else if(data.type===Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+          else vload.style.display="none";
+        }
+      });
+    } else {
+      vid.src = s.url;
+      vid.onloadeddata = function(){ vload.style.display="none"; };
+      vid.play().catch(function(){});
+    }
+  }
+
+  audioSel.onchange = function(){ if(hls) hls.audioTrack = Number(this.value); };
+  qualSel.onchange = function(){ if(hls) hls.currentLevel = Number(this.value); };
+  subSel.onchange = function(){
+    if(hls){ var v=Number(this.value); hls.subtitleTrack=v; hls.subtitleDisplay = v>=0; }
+  };
+
+  async function resolveAndPlay(){
+    if(!curItem) return;
+    vload.style.display="flex";
+    try{
+      var p = new URLSearchParams();
+      if(curItem.imdbId) p.set("imdb", curItem.imdbId);
+      if(curItem.archiveId) p.set("archiveId", curItem.archiveId);
+      p.set("title", curItem.originalTitle || curItem.title);
+      p.set("year", String(curItem.releaseYear));
+      p.set("type", curItem.type === "series" ? "series" : "movie");
+      p.set("season", String(curSeason)); p.set("episode", String(curEpisode));
+      p.set("fallbackUrl", curItem.videoUrl || "");
+      var r = await fetch("/api/stream-resolve?"+p.toString());
+      var d = await r.json();
+      curStreams = d.streams||[];
+      serversEl.innerHTML = "";
+      curStreams.forEach(function(s, i){
+        var b = document.createElement("button");
+        b.className = "srv"+(i===0?" on":"");
+        b.textContent = s.name;
+        b.title = s.badge||"";
+        b.onclick = function(){ playStream(i); };
+        serversEl.appendChild(b);
+      });
+      // episodes
+      var eps = d.discoveredEpisodes||[];
+      if(curItem.type==="series" && eps.length){
+        epsEl.style.display="flex"; epsEl.innerHTML="";
+        eps.forEach(function(ep){
+          var b=document.createElement("button");
+          var on = ep.seasonNumber===curSeason && ep.episodeNumber===curEpisode;
+          b.className = on?"on":"";
+          b.textContent = "S"+ep.seasonNumber+"E"+ep.episodeNumber;
+          b.onclick = function(){ curSeason=ep.seasonNumber; curEpisode=ep.episodeNumber; resolveAndPlay(); };
+          epsEl.appendChild(b);
+        });
+      } else epsEl.style.display="none";
+      if(curStreams.length) playStream(Math.min(curServer, curStreams.length-1)); else vload.style.display="none";
+    }catch(e){ vload.style.display="none"; }
+  }
+
+  function openPlayer(it){
+    curItem = it; curServer = 0; curSeason = 1; curEpisode = 1;
+    document.getElementById("mTitle").textContent = it.title + " (" + it.releaseYear + ")";
+    document.getElementById("mInfo").innerHTML =
+      "<b>"+esc(it.title)+"</b> — "+esc(it.originalTitle||"") +
+      "<br>"+esc((it.description||"").slice(0,400)) +
+      '<div class="genres">'+(it.genres||[]).map(function(g2){return "<i>"+esc(g2)+"</i>";}).join("")+"</div>";
+    modal.classList.add("open");
+    document.body.style.overflow="hidden";
+    resolveAndPlay();
+  }
+
+  function closePlayer(){
+    modal.classList.remove("open");
+    document.body.style.overflow="";
+    vwrap.classList.remove("full");
+    if(hls){ hls.destroy(); hls=null; }
+    vid.pause(); vid.removeAttribute("src"); vid.load();
+    var ifr=document.getElementById("viframe"); if(ifr) ifr.remove();
+  }
+  document.getElementById("mClose").onclick = closePlayer;
+  modal.addEventListener("click", function(e){ if(e.target===modal) closePlayer(); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closePlayer(); });
+  document.getElementById("fsBtn").onclick = function(){
+    if(!document.fullscreenElement){ vwrap.requestFullscreen && vwrap.requestFullscreen().catch(function(){}); vwrap.classList.add("full"); }
+    else { document.exitFullscreen().catch(function(){}); }
+  };
+  document.addEventListener("fullscreenchange", function(){
+    if(!document.fullscreenElement) vwrap.classList.remove("full");
+  });
+
+  // initial load
+  load(true);
+})();
+</script>
+</body>
+</html>
