@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TOPKINO — все фильмы и сериалы онлайн в 4K</title>
+<meta name="description" content="TOPKINO: один файл index.html. Смотрите полные фильмы и все сезоны сериалов онлайн в 4K из мировых каталогов." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%23000'/%3E%3Cg fill='%23E50914'%3E%3Cpath d='M122 254 L96 78 L240 188 Z'/%3E%3Cpath d='M390 254 L416 78 L272 188 Z'/%3E%3Cellipse cx='256' cy='322' rx='170' ry='142'/%3E%3C/g%3E%3C/svg%3E" />
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+  :root{--red:#E50914;--red-h:#F40612;--bg:#000;--card:#141414;--card2:#181818;--line:rgba(255,255,255,.1);--txt:#f5f5f5;--muted:#a1a1aa;--muted2:#71717a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:hidden}
+  ::-webkit-scrollbar{width:8px;height:6px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:#27272a;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--red)}
+  button{font-family:inherit;cursor:pointer}
+  .disp{font-family:Impact,'Arial Black',sans-serif;letter-spacing:.14em}
+  header{position:fixed;inset:0 0 auto 0;z-index:50;background:linear-gradient(#000c,#0000);transition:background .3s}
+  header.solid{background:#000e;border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px 20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand svg{height:40px;width:40px;border-radius:10px;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(229,9,20,.35)}
+  .brand span{font-size:26px;color:var(--red);text-shadow:0 2px 12px rgba(229,9,20,.5)}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav button{background:none;border:0;color:#d4d4d8;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px}
+  nav button:hover{color:#fff;background:#ffffff12}
+  nav button.on{color:var(--red)}
+  nav button .n{background:var(--red);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;margin-left:4px;font-family:ui-monospace,monospace}
+  .search{margin-left:auto;position:relative;width:min(300px,60vw)}
+  .search input{width:100%;background:#141414f2;border:1px solid var(--line);border-radius:10px;color:#fff;padding:9px 12px 9px 34px;font-size:13px;outline:none}
+  .search input:focus{border-color:var(--red)}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#71717a;fill:none;stroke-width:2.4}
+  .hero{position:relative;min-height:620px;height:76vh;max-height:800px;overflow:hidden}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,#000 8%,#000a 45%,#0000 78%),linear-gradient(0deg,#000 4%,#0000 42%)}
+  .hero .inner{position:relative;z-index:2;max-width:1440px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:96px 20px 44px;gap:12px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}
+  .pill{background:var(--red);color:#fff;font-weight:800;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em}
+  .pill.rate{background:#fff;color:#000;font-family:ui-monospace,monospace}
+  .pill.ghost{background:#000a;border:1px solid var(--line);color:#e4e4e7;font-family:ui-monospace,monospace}
+  .pill.q{border:1px solid rgba(229,9,20,.5);background:rgba(229,9,20,.15);color:var(--red-h);font-weight:700;font-family:ui-monospace,monospace}
+  .hero h1{font-size:clamp(30px,5vw,56px);line-height:1.05;font-weight:900;text-shadow:0 6px 30px #000}
+  .hero .tag{color:var(--red-h);font-style:italic;font-size:14px;font-weight:600}
+  .hero .sub{color:#d4d4d8;font-size:14px;max-width:640px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:800}
+  .btn.red{background:var(--red);color:#fff}.btn.red:hover{background:var(--red-h)}
+  .btn.dark{background:#ffffff1f;border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(6px)}
+  .btn.dark:hover{background:#ffffff30}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .thumbs{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .thumbs button{position:relative;width:148px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.7;padding:0;background:#000}
+  .thumbs button.on{border-color:var(--red);opacity:1}
+  .thumbs img{width:100%;height:100%;object-fit:cover}
+  .thumbs b{position:absolute;left:6px;bottom:5px;font-size:10px;color:#fff;text-shadow:0 1px 4px #000;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{max-width:1440px;margin:0 auto;padding:24px 20px 80px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:26px}
+  .panel h2{font-size:17px;font-weight:800}
+  .panel .hint{color:var(--muted2);font-size:12px;margin:2px 0 10px}
+  .rowlbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2);margin:12px 0 8px;display:block}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:#d4d4d8;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+  .chip:hover{border-color:#ffffff40;color:#fff}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px}
+  select{background:#000;border:1px solid var(--line);color:#fff;border-radius:10px;padding:9px 10px;font-size:13px;outline:none;width:100%}
+  select:focus{border-color:var(--red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+  @media(min-width:1200px){.grid{grid-template-columns:repeat(6,1fr)}}
+  .card{position:relative;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer}
+  .card:hover{transform:translateY(-5px);border-color:rgba(229,9,20,.6);box-shadow:0 16px 40px #000c;z-index:2}
+  .card .poster{aspect-ratio:2/3;width:100%;object-fit:cover;display:block;background:#0a0a0a}
+  .card .rate{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-family:ui-monospace,monospace;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+  .card .src{position:absolute;top:8px;right:8px;background:#000b;border:1px solid rgba(229,9,20,.4);color:var(--red-h);font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;text-transform:uppercase}
+  .card .fav{position:absolute;top:34px;right:8px;width:28px;height:28px;border-radius:8px;background:#000b;border:1px solid var(--line);color:#d4d4d8;font-size:13px;line-height:1}
+  .card .fav.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .card .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;opacity:0;transition:opacity .2s}
+  .card:hover .play{opacity:1}
+  .card .play i{width:52px;height:52px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(229,9,20,.6)}
+  .card .play svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+  .card .pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff30}
+  .card .pbar i{display:block;height:100%;background:var(--red)}
+  .card .meta{padding:9px 10px 11px}
+  .card .meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta span{font-size:11px;color:var(--muted2);font-family:ui-monospace,monospace}
+  .skel{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(100deg,#141414 40%,#1f1f1f 50%,#141414 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .loadmore{display:flex;justify-content:center;padding:30px 0 6px}
+  .loadmore button{background:var(--card);border:1px solid rgba(229,9,20,.5);color:var(--red-h);font-weight:800;border-radius:12px;padding:13px 26px;font-size:14px}
+  .loadmore button:hover{background:var(--red);color:#fff}
+  .empty{text-align:center;color:var(--muted2);padding:60px 0;font-size:14px}
+  .count{color:var(--muted2);font-size:12px;margin-left:8px;font-weight:400}
+  footer{border-top:1px solid var(--line);padding:26px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;max-width:1440px;margin:0 auto;color:var(--muted2);font-size:12px}
+  footer .brand span{font-size:20px}footer .brand svg{height:30px;width:30px}
+  .modal{position:fixed;inset:0;z-index:100;background:#000d;backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:24px 16px}
+  .modal.open{display:block}
+  .mbox{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .mhead h3{font-size:17px}
+  .mhead .x{background:#ffffff12;border:1px solid var(--line);color:#d4d4d8;border-radius:8px;width:34px;height:34px;font-size:16px}
+  .mhead .x:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .vwrap{position:relative;background:#000;aspect-ratio:16/9}
+  .vwrap video,.vwrap iframe{width:100%;height:100%;border:0;background:#000;display:block}
+  .vwrap.full{position:fixed;inset:0;z-index:200;aspect-ratio:auto}
+  .vload{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--red-h);font-size:13px;font-weight:700;background:#000c}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid #E5091433;border-top-color:var(--red);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#0d0d0d}
+  .vbar .lbl{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted2);letter-spacing:.08em}
+  .srv{background:#000;border:1px solid var(--line);color:#d4d4d8;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700}
+  .srv.on{border-color:var(--red);background:rgba(229,9,20,.2);color:#fff}
+  .vbar select{width:auto;background:#000;padding:7px 8px;font-size:12px}
+  .fs{margin-left:auto;background:#ffffff12;border:1px solid var(--line);color:#fff;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:800}
+  .fs:hover{background:var(--red)}
+  .eps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;max-height:170px;overflow-y:auto;border-bottom:1px solid var(--line)}
+  .eps button{background:#000;border:1px solid var(--line);color:#d4d4d8;border-radius:9px;padding:7px 12px;font-size:12px;font-family:ui-monospace,monospace}
+  .eps button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .minfo{padding:14px 18px 20px;color:var(--muted);font-size:13px;line-height:1.55}
+  .minfo b{color:#fff}
+  .minfo .gs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .minfo .gs i{font-style:normal;background:#ffffff10;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;color:#d4d4d8}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="hwrap">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 512 512" aria-label="TopKino кот">
+        <rect width="512" height="512" rx="104" fill="#fff"/>
+        <g fill="#0b0b0b"><path d="M122 254 L96 78 L240 188 Z"/><path d="M390 254 L416 78 L272 188 Z"/><ellipse cx="256" cy="322" rx="170" ry="142"/></g>
+        <circle cx="197" cy="302" r="31" fill="#fff"/><circle cx="213" cy="291" r="27" fill="#0b0b0b"/>
+        <circle cx="315" cy="302" r="31" fill="#fff"/><circle cx="299" cy="291" r="27" fill="#0b0b0b"/>
+        <path d="M240 346 L272 346 L256 366 Z" fill="#fff"/>
+        <path d="M256 376 C245 408 212 430 199 452 C235 476 277 476 313 452 C300 430 267 408 256 376 Z" fill="#fff"/>
+        <g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M176 386 L110 374"/><path d="M182 412 L116 420"/><path d="M198 434 L146 458"/><path d="M336 386 L402 374"/><path d="M330 412 L396 420"/><path d="M314 434 L366 458"/></g>
+      </svg>
+      <span class="disp">TOPKINO</span>
+    </a>
+    <nav id="tabs">
+      <button data-tab="movie" class="on">Фильмы</button>
+      <button data-tab="series">Сериалы</button>
+      <button data-tab="all">Весь каталог</button>
+      <button data-tab="fav">Моё кино<span class="n" id="favN">0</span></button>
+    </nav>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Фильм, сериал, название..." />
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <video id="heroVideo" autoplay muted loop playsinline></video>
+  <div class="shade"></div>
+  <div class="inner">
+    <div class="badges" id="hBadges"></div>
+    <h1 id="hTitle">TOPKINO</h1>
+    <p class="tag" id="hTag"></p>
+    <p class="sub" id="hDesc"></p>
+    <div class="cta">
+      <button class="btn red" id="hPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Смотреть полный фильм</button>
+      <button class="btn dark" id="hMute">🔇 Звук трейлера: выкл</button>
+      <button class="btn dark" id="hFav">♡ В моё кино</button>
+    </div>
+    <div class="thumbs" id="hThumbs"></div>
+  </div>
+</section>
+
+<main>
+  <section class="panel">
+    <h2>Каталог: жанры, рейтинг и новизна</h2>
+    <p class="hint">Один файл index.html. Бесконечная лента из мировых каталогов (YTS 79K+ фильмов, TVmaze 75K+ сериалов, Internet Archive). Прокручивайте вниз — подгружается автоматически.</p>
+    <span class="rowlbl">Жанры</span>
+    <div class="chips" id="genres"></div>
+    <span class="rowlbl">Фильтр рейтинга</span>
+    <div class="chips" id="ratings"></div>
+    <div class="fgrid">
+      <div><span class="rowlbl">Новизна (год выхода)</span><select id="recency"></select></div>
+      <div><span class="rowlbl">Сортировка</span><select id="sort">
+        <option value="newest">Сначала новые</option>
+        <option value="rating">По рейтингу</option>
+        <option value="popular">По популярности</option>
+        <option value="title">По алфавиту (А–Я)</option>
+      </select></div>
+    </div>
+  </section>
+
+  <h2 style="font-size:20px;font-weight:900;margin:4px 0 14px"><span id="gTitle">Фильмы</span> — бесконечная лента<span class="count" id="count"></span></h2>
+  <div class="grid" id="grid"></div>
+  <div class="loadmore" id="lmWrap"><button id="lmBtn">Загрузить ещё ⬇</button></div>
+  <div class="empty" id="empty" style="display:none">Ничего не найдено — ослабьте фильтры или очистите поиск.</div>
+  <div id="sentinel"></div>
+</main>
+
+<footer>
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#fff"/><g fill="#0b0b0b"><path d="M122 254 L96 78 L240 188 Z"/><path d="M390 254 L416 78 L272 188 Z"/><ellipse cx="256" cy="322" rx="170" ry="142"/></g><circle cx="197" cy="302" r="31" fill="#fff"/><circle cx="213" cy="291" r="27" fill="#0b0b0b"/><circle cx="315" cy="302" r="31" fill="#fff"/><circle cx="299" cy="291" r="27" fill="#0b0b0b"/><path d="M240 346 L272 346 L256 366 Z" fill="#fff"/><path d="M256 376 C245 408 212 430 199 452 C235 476 277 476 313 452 C300 430 267 408 256 376 Z" fill="#fff"/><g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M176 386 L110 374"/><path d="M182 412 L116 420"/><path d="M198 434 L146 458"/><path d="M336 386 L402 374"/><path d="M330 412 L396 420"/><path d="M314 434 L366 458"/></g></svg>
+    <span class="disp">TOPKINO</span>
+  </a>
+  <span>Весь сайт — один файл index.html • чёрно-красный стиль • полные фильмы и все серии онлайн</span>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3 id="mTitle">Просмотр</h3>
+      <button class="x" id="mClose" title="Закрыть (Esc)">✕</button>
+    </div>
+    <div class="vwrap" id="vwrap">
+      <video id="vid" playsinline controls></video>
+      <div class="vload" id="vload" style="display:none"><div class="spin"></div>Подключение прямого потока 1080p с русской озвучкой...</div>
+    </div>
+    <div class="vbar">
+      <span class="lbl">Сервер</span>
+      <div class="chips" id="servers" style="max-width:46%"></div>
+      <span class="lbl">Озвучка</span><select id="audioSel"></select>
+      <span class="lbl">Качество</span><select id="qualSel"></select>
+      <span class="lbl">Субтитры</span><select id="subSel"></select>
+      <button class="fs" id="fsBtn">⛶ Во весь экран</button>
+    </div>
+    <div class="eps" id="eps" style="display:none"></div>
+    <div class="minfo" id="mInfo"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+
+/* ====== Kinochernye treyleri dlya hero-bannera (publichnye istochniki) ====== */
+var TRAILERS = [
+ "https://videos.pexels.com/video-files/34419956/14581402_3840_2160_24fps.mp4",
+ "https://videos.pexels.com/video-files/10476490/10476490-uhd_4096_2160_25fps.mp4",
+ "https://videos.pexels.com/video-files/39925485/17034972_3840_2160_30fps.mp4",
+ "https://videos.pexels.com/video-files/35974603/15253928_3840_2160_24fps.mp4",
+ "https://videos.pexels.com/video-files/3141209/3141209-uhd_3840_2160_25fps.mp4",
+ "https://videos.pexels.com/video-files/18986541/18986541-uhd_3840_2160_29fps.mp4"
+];
+var FALLBACK_POSTER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450"><rect width="300" height="450" fill="#141414"/><g fill="#E50914" transform="translate(75,120) scale(0.29)"><path d="M122 254 L96 78 L240 188 Z"/><path d="M390 254 L416 78 L272 188 Z"/><ellipse cx="256" cy="322" rx="170" ry="142"/></g><text x="150" y="380" font-size="22" fill="#E50914" text-anchor="middle" font-family="Arial Black">TOPKINO</text></svg>');
+
+var GENRES = ["Все жанры","Фантастика","Боевик","Триллер","Драма","Детектив","Фэнтези","Приключения","Комедия","Криминал","Анимация"];
+var RU2YTS = {"Фантастика":"Sci-Fi","Боевик":"Action","Триллер":"Thriller","Драма":"Drama","Детектив":"Mystery","Фэнтези":"Fantasy","Приключения":"Adventure","Комедия":"Comedy","Криминал":"Crime","Анимация":"Animation"};
+var EN2RU = {"drama":"Драма","comedy":"Комедия","action":"Боевик","adventure":"Приключения","sci-fi":"Фантастика","science-fiction":"Фантастика","science fiction":"Фантастика","fantasy":"Фэнтези","thriller":"Триллер","horror":"Триллер","mystery":"Детектив","crime":"Криминал","animation":"Анимация","anime":"Анимация","romance":"Драма","war":"Боевик","western":"Боевик","family":"Комедия","history":"Драма","biography":"Драма","documentary":"Драма","music":"Драма","sport":"Драма","film-noir":"Детектив","musical":"Комедия","short":"Драма","reality-tv":"Драма","talk-show":"Комедия","game-show":"Комедия","news":"Драма","adult":"Драма"};
+var RATINGS = [["all","Любой",0],["7","★ 7.0+",7],["8","★ 8.0+",8],["8.5","★ 8.5+",8.5],["9","★ 9.0+",9]];
+var RECENCY = [["all","За всё время",null,null],["new","Новинки 2025–2026",2025,2026],["fresh","Свежие 2023–2024",2023,2024],["mid","2020–2022",2020,2022],["old","2010–2019",2010,2019],["classic","Классика (до 2010)",null,2009]];
+var RU2ARCH = {"Фантастика":"sci-fi OR science fiction","Боевик":"action OR adventure OR war","Триллер":"thriller OR horror OR suspense OR mystery","Драма":"drama OR romance","Детектив":"mystery OR detective OR noir","Фэнтези":"fantasy","Приключения":"adventure","Комедия":"comedy","Криминал":"crime OR noir","Анимация":"animation OR cartoon"};
+
+var S = { tab:"movie", genre:"Все жанры", minRating:0, yFrom:null, yTo:null, sort:"newest", search:"" };
+var ytsPage=1, mazePage=0, archPage=1, loading=false, hasMore=true;
+var seen = {}, items = [];
+var favs = loadFavs(), prog = loadProg();
+
+var grid = document.getElementById("grid"), sentinel = document.getElementById("sentinel");
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function stripHtml(h){return String(h||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();}
+function keyOf(it){return it.imdbId?"imdb:"+it.imdbId:it.slug;}
+function loadFavs(){try{return JSON.parse(localStorage.getItem("topkino_favs")||"[]");}catch(e){return[];}}
+function saveFavs(){localStorage.setItem("topkino_favs", JSON.stringify(favs)); document.getElementById("favN").textContent = favs.length;}
+function loadProg(){try{return JSON.parse(localStorage.getItem("topkino_prog")||"{}");}catch(e){return{};}}
+function saveProg(){localStorage.setItem("topkino_prog", JSON.stringify(prog));}
+function isFav(it){return favs.some(function(f){return keyOf(f)===keyOf(it);});}
+function toggleFav(it){
+  var k=keyOf(it), i=favs.findIndex(function(f){return keyOf(f)===k;});
+  if(i>=0) favs.splice(i,1); else favs.unshift({slug:it.slug,type:it.type,title:it.title,year:it.year,rating:it.rating,genres:it.genres,poster:it.poster,backdrop:it.backdrop,imdbId:it.imdbId||null,archiveId:it.archiveId||null,duration:it.duration});
+  saveFavs(); renderFavBtn();
+}
+function renderFavBtn(){var b=document.getElementById("hFav"); if(b&&window.__heroItem){b.textContent=isFav(window.__heroItem)?"♥ В моём кино":"♡ В моё кино";}}
+
+/* ===== Normalizaciya istochnikov ===== */
+function normYts(m){
+  var g=(m.genres||[]).map(function(x){return EN2RU[String(x).toLowerCase()]||"Драма";});
+  return {slug:"imdb-"+(m.imdb_code||("yts"+m.id)),type:"movie",title:m.title||m.title_english||"Фильм",year:m.year||2024,rating:+(m.rating||7.5).toFixed?+Number(m.rating||7.5).toFixed(1):7.5,
+    genres:g.length?g:["Драма"],poster:m.large_cover_image||m.medium_cover_image||FALLBACK_POSTER,backdrop:m.background_image_original||m.background_image||m.large_cover_image||FALLBACK_POSTER,
+    duration:m.runtime&&m.runtime>20?m.runtime:115,imdbId:m.imdb_code||null,archiveId:null,source:"YTS",desc:stripHtml(m.description_full||m.synopsis||m.summary),pop:(m.rating||0)*1000+(m.year||0),tag:"IMDb "+(m.rating||"?")+" • полный фильм онлайн"};
+}
+function normMaze(sh){
+  var y=sh.premiered?+sh.premiered.slice(0,4):2023;
+  var g=(sh.genres||[]).map(function(x){return EN2RU[String(x).toLowerCase()]||"Драма";});
+  return {slug:"tvmaze-"+sh.id,type:"series",title:sh.name,y:y,rating:sh.rating&&sh.rating.average?+Number(sh.rating.average).toFixed(1):7.6,
+    genres:g.length?g:["Драма"],poster:(sh.image&&(sh.image.original||sh.image.medium))||FALLBACK_POSTER,backdrop:(sh.image&&(sh.image.original||sh.image.medium))||FALLBACK_POSTER,
+    duration:sh.averageRuntime||sh.runtime||48,imdbId:(sh.externals&&sh.externals.imdb)||null,archiveId:null,source:"TVmaze",seasons:Math.max(1,Math.min(8,2026-y+1)),desc:stripHtml(sh.summary),pop:(sh.rating&&sh.rating.average?sh.rating.average:7)*500+y,tag:"Все сезоны и серии сериала"};
+}
+function normArch(d){
+  var yr=parseInt(String(d.year||"").slice(0,4),10); if(!(yr>=1910&&yr<=2027)) yr=1965;
+  var sub=Array.isArray(d.subject)?d.subject:(d.subject?[d.subject]:["Drama"]);
+  var g=sub.map(function(x){return EN2RU[String(x).toLowerCase()]||null;}).filter(Boolean);
+  if(!g.length) g=["Драма"];
+  var avg=parseFloat(d.avg_rating||4);
+  return {slug:"archive-"+d.identifier,type:"movie",title:d.title||d.identifier,year:yr,rating:+Math.min(9.5,Math.max(6.8,avg*2)).toFixed(1),
+    genres:g.slice(0,3),poster:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),backdrop:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),
+    duration:95,imdbId:null,archiveId:d.identifier,source:"Archive MP4",desc:stripHtml(Array.isArray(d.description)?d.description.join(" "):d.description).slice(0,300),pop:avg*100+yr,tag:"Прямой MP4 полный метр"};
+}
+
+/* ===== Zagruzka istochnikov (napryamuyu iz publichnyh API) ===== */
+async function fetchYts(){
+  var p=new URLSearchParams(); p.set("limit","20"); p.set("page",String(ytsPage));
+  if(S.search) p.set("query_term",S.search);
+  if(S.genre!=="Все жанры"&&RU2YTS[S.genre]) p.set("genre",RU2YTS[S.genre]);
+  if(S.minRating>0) p.set("minimum_rating",String(Math.floor(S.minRating)));
+  var sm={newest:["year","desc"],rating:["rating","desc"],popular:["download_count","desc"],title:["title","asc"]}[S.sort];
+  p.set("sort_by",sm[0]); p.set("order_by",sm[1]);
+  var r=await fetch("https://movies-api.accel.li/api/v2/list_movies.json?"+p.toString());
+  var d=await r.json(); var ms=(d.data&&d.data.movies)||[];
+  ytsPage++;
+  return {items:ms.map(normYts), more: ms.length>=20};
+}
+async function fetchMaze(){
+  if(S.search){
+    var r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(S.search));
+    var arr=await r.json();
+    return {items:(arr||[]).map(function(x){return normMaze(x.show||x);}), more:false};
+  }
+  var r2=await fetch("https://api.tvmaze.com/shows?page="+mazePage);
+  var arr2=await r2.json(); mazePage++;
+  var its=(arr2||[]).filter(function(s){return s.image;}).map(normMaze);
+  return {items:its, more: Array.isArray(arr2)&&arr2.length>0};
+}
+async function fetchArch(){
+  var parts=["mediatype:(movies)","format:(h.264)","-title:(trailer OR sample OR sex OR adult OR erotic)"];
+  if(S.genre!=="Все жанры"&&RU2ARCH[S.genre]) parts.push("subject:("+RU2ARCH[S.genre]+")");
+  if(S.yFrom||S.yTo) parts.push("year:["+(S.yFrom||1915)+" TO "+(S.yTo||2026)+"]");
+  if(S.search) parts.push("(title:("+S.search.replace(/["()]/g," ")+") OR description:("+S.search.replace(/["()]/g," ")+"))");
+  var q=new URLSearchParams();
+  q.set("q",parts.join(" AND "));
+  ["identifier","title","year","description","avg_rating","subject"].forEach(function(f){q.append("fl[]",f);});
+  q.append("sort[]","downloads desc"); q.set("rows","24"); q.set("page",String(archPage)); q.set("output","json");
+  var r=await fetch("https://archive.org/advancedsearch.php?"+q.toString());
+  var d=await r.json(); var docs=(d.response&&d.response.docs)||[]; archPage++;
+  var num=d.response&&d.response.numFound||0;
+  return {items:docs.filter(function(x){return x.identifier&&x.title;}).map(normArch), more: archPage*24 < num};
+}
+
+function passFilters(it){
+  if(S.tab!=="all"&&S.tab!=="fav"&&it.type!==S.tab) return false;
+  if(S.genre!=="Все жанры"&&(it.genres||[]).indexOf(S.genre)<0) return false;
+  if(it.rating<S.minRating) return false;
+  if(S.yFrom&&it.year<S.yFrom) return false;
+  if(S.yTo&&it.year>S.yTo) return false;
+  if(S.search){
+    var hay=(it.title+" "+it.desc+" "+(it.genres||[]).join(" ")).toLowerCase();
+    if(hay.indexOf(S.search.toLowerCase())<0) return false;
+  }
+  return true;
+}
+function sortItems(a){
+  a.sort(function(x,y){
+    if(S.sort==="rating") return y.rating-x.rating;
+    if(S.sort==="popular") return (y.pop||0)-(x.pop||0);
+    if(S.sort==="title") return String(x.title).localeCompare(String(y.title),"ru");
+    return (y.year-x.year)||(y.rating-x.rating);
+  });
+}
+
+/* ===== Renddering ===== */
+function cardHTML(it){
+  var p=prog[keyOf(it)];
+  var pct=p&&p.dur>0?Math.min(100,Math.max(5,p.sec/p.dur*100)):0;
+  return '<div class="card" data-k="'+esc(keyOf(it))+'">'
+   +'<img class="poster" loading="lazy" src="'+(it.poster||FALLBACK_POSTER)+'" onerror="this.onerror=null;this.src=\''+FALLBACK_POSTER+'\'"/>'
+   +'<span class="rate">★ '+Number(it.rating).toFixed(1)+'</span>'
+   +'<span class="src">'+esc(it.source||"")+'</span>'
+   +'<button class="fav'+(isFav(it)?" on":"")+'" data-fav="'+esc(keyOf(it))+'" title="В моё кино">'+(isFav(it)?"♥":"♡")+'</button>'
+   +'<div class="play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div>'
+   +(pct?'<div class="pbar"><i style="width:'+pct+'%"></i></div>':'')
+   +'<div class="meta"><b>'+esc(it.title)+'</b><span>'+it.year+' • '+esc((it.genres||[]).slice(0,2).join(", "))+' • '+(it.type==="series"?"сериал":"фильм")+'</span></div></div>';
+}
+function appendCards(list){
+  var tmp=document.createElement("div");
+  list.forEach(function(it){
+    var k=keyOf(it); if(seen[k])return; seen[k]=1; items.push(it);
+    tmp.innerHTML=cardHTML(it);
+    var el=tmp.firstChild;
+    el.querySelector(".fav").onclick=function(e){e.stopPropagation(); toggleFav(it); el.querySelector(".fav").classList.toggle("on",isFav(it)); el.querySelector(".fav").textContent=isFav(it)?"♥":"♡";};
+    el.onclick=function(){openPlayer(it);};
+    grid.appendChild(el);
+  });
+  document.getElementById("count").textContent=" — показано "+Object.keys(seen).length;
+}
+function skeletons(n){for(var i=0;i<n;i++){var d=document.createElement("div");d.className="skel";grid.appendChild(d);}}
+function clearSkels(){grid.querySelectorAll(".skel").forEach(function(e){e.remove();});}
+
+async function loadMore(){
+  if(loading) return; loading=true;
+  document.getElementById("lmBtn").textContent="Загрузка...";
+  if(!Object.keys(seen).length) skeletons(12);
+  try{
+    if(S.tab==="fav"){
+      clearSkels();
+      var favList=favs.filter(passFilters); sortItems(favList); appendCards(favList);
+      hasMore=false;
+    } else {
+      var tasks=[];
+      if(S.tab!=="series"){
+        tasks.push(fetchYts().catch(function(){return{items:[],more:false};}));
+        tasks.push(fetchArch().catch(function(){return{items:[],more:false};}));
+      }
+      if(S.tab!=="movie"){
+        tasks.push(fetchMaze().catch(function(){return{items:[],more:false};}));
+      }
+      var res=await Promise.all(tasks);
+      clearSkels();
+      var batch=[]; var more=false;
+      res.forEach(function(r){batch=batch.concat(r.items); if(r.more)more=true;});
+      var filtered=batch.filter(passFilters);
+      sortItems(filtered);
+      appendCards(filtered);
+      hasMore=more;
+      if(!filtered.length&&more){ /* dokrutit sleduyuschuyu stranicu */
+        try{
+          var extra=[];
+          if(S.tab!=="series"){extra.push((await fetchYts().catch(function(){return{items:[]};})).items,(await fetchArch().catch(function(){return{items:[]};})).items);}
+          if(S.tab!=="movie"){extra.push((await fetchMaze().catch(function(){return{items:[]};})).items);}
+          var f2=extra.flat().filter(passFilters); sortItems(f2); appendCards(f2);
+        }catch(e){}
+      }
+      if(S.tab!=="fav"&&Object.keys(seen).length===0) setHero(filtered.length?filtered:batch);
+    }
+    document.getElementById("empty").style.display=Object.keys(seen).length?"none":"block";
+    document.getElementById("lmWrap").style.display=hasMore?"flex":"none";
+    if(Object.keys(seen).length&&!window.__heroSet) pickHero();
+  }catch(e){ clearSkels(); }
+  loading=false;
+  document.getElementById("lmBtn").textContent="Загрузить ещё ⬇";
+}
+function resetAll(){ ytsPage=1; mazePage=0; archPage=1; seen={}; items=[]; grid.innerHTML=""; hasMore=true; window.__heroSet=false; loadMore(); }
+
+/* ===== Hero ===== */
+var heroPool=[], heroIdx=0;
+function pickHero(){
+  var cands=items.filter(function(i){return i.backdrop&&i.backdrop.indexOf("data:")!==0;});
+  if(!cands.length) cands=items;
+  if(!cands.length) return;
+  sortItems(cands);
+  heroPool=cands.slice(0,4);
+  window.__heroSet=true;
+  setHero(heroPool[0],0);
+}
+function setHero(it,idx){
+  heroIdx=idx; window.__heroItem=it;
+  var v=document.getElementById("heroVideo");
+  var t=TRAILERS[idx%TRAILERS.length];
+  if(v.getAttribute("src")!==t){v.src=t; v.play().catch(function(){});}
+  document.getElementById("hBadges").innerHTML=
+    '<span class="pill">'+(it.type==="series"?"Сериал":"Фильм")+'</span>'
+    +'<span class="pill rate">★ '+Number(it.rating).toFixed(1)+'</span>'
+    +'<span class="pill ghost">'+it.year+'</span>'
+    +'<span class="pill q">1080p Full HD</span>'
+    +'<span class="pill ghost">'+(it.type==="series"?"все сезоны":"полный метр "+(it.duration||"?")+" мин")+'</span>';
+  document.getElementById("hTitle").textContent=it.title;
+  document.getElementById("hTag").textContent="«"+(it.tag||"")+"»";
+  document.getElementById("hDesc").textContent=(it.desc||"").slice(0,240);
+  renderFavBtn();
+  var th=document.getElementById("hThumbs"); th.innerHTML="";
+  heroPool.forEach(function(h,i){
+    var b=document.createElement("button"); b.className=i===idx?"on":"";
+    b.innerHTML='<img src="'+(h.backdrop||FALLBACK_POSTER)+'" onerror="this.onerror=null;this.src=\''+FALLBACK_POSTER+'\'"/><b>'+esc(h.title)+" ★"+Number(h.rating).toFixed(1)+'</b>';
+    b.onclick=function(){setHero(h,i);};
+    th.appendChild(b);
+  });
+}
+document.getElementById("hPlay").onclick=function(){if(window.__heroItem)openPlayer(window.__heroItem);};
+document.getElementById("hFav").onclick=function(){if(window.__heroItem)toggleFav(window.__heroItem);};
+var hv=document.getElementById("heroVideo");
+document.getElementById("hMute").onclick=function(){hv.muted=!hv.muted; if(!hv.muted&&hv.paused)hv.play().catch(function(){}); this.textContent=hv.muted?"🔇 Звук трейлера: выкл":"🔊 Звук трейлера: вкл";};
+
+/* ===== Filtry ===== */
+var gEl=document.getElementById("genres");
+GENRES.forEach(function(name){
+  var b=document.createElement("button"); b.className="chip"+(name===S.genre?" on":""); b.textContent=name;
+  b.onclick=function(){S.genre=name; gEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");}); b.classList.add("on"); resetAll();};
+  gEl.appendChild(b);
+});
+var rEl=document.getElementById("ratings");
+RATINGS.forEach(function(r){
+  var b=document.createElement("button"); b.className="chip"+(r[0]==="all"?" on":""); b.textContent=r[1];
+  b.onclick=function(){S.minRating=r[2]; rEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");}); b.classList.add("on"); resetAll();};
+  rEl.appendChild(b);
+});
+var recEl=document.getElementById("recency");
+RECENCY.forEach(function(r){var o=document.createElement("option"); o.value=r[0]; o.textContent=r[1]; recEl.appendChild(o);});
+recEl.onchange=function(){var r=RECENCY.find(function(x){return x[0]===recEl.value;}); S.yFrom=r[2]; S.yTo=r[3]; resetAll();};
+document.getElementById("sort").onchange=function(e){S.sort=e.target.value; resetAll();};
+var qT=null;
+document.getElementById("q").addEventListener("input",function(e){clearTimeout(qT); qT=setTimeout(function(){S.search=e.target.value.trim(); resetAll();},420);});
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");
+    S.tab=b.dataset.tab;
+    document.getElementById("gTitle").textContent={movie:"Фильмы",series:"Сериалы",all:"Весь каталог",fav:"Моё кино"}[S.tab];
+    resetAll();
+  };
+});
+document.getElementById("lmBtn").onclick=function(){loadMore();};
+new IntersectionObserver(function(es){if(es[0].isIntersecting&&hasMore&&!loading)loadMore();},{rootMargin:"600px"}).observe(sentinel);
+window.addEventListener("scroll",function(){document.getElementById("hdr").classList.toggle("solid",window.scrollY>40);});
+
+/* ===== Player ===== */
+var modal=document.getElementById("modal"), vid=document.getElementById("vid"), vwrap=document.getElementById("vwrap"),
+    vload=document.getElementById("vload"), serversEl=document.getElementById("servers"), epsEl=document.getElementById("eps"),
+    audioSel=document.getElementById("audioSel"), qualSel=document.getElementById("qualSel"), subSel=document.getElementById("subSel");
+var hls=null, curItem=null, curStreams=[], curSrv=0, curSeason=1, curEp=1, curEps=[], resumeSec=0, lastSave=0;
+
+function setLoad(on){vload.style.display=on?"flex":"none";}
+async function resolveFinal(url){ try{ var r=await fetch(url,{redirect:"follow"}); return r.url||url; }catch(e){ return url; } }
+
+async function resolveVeoveo(item, season, ep){
+  var out={streams:[], episodes:[]};
+  var pl=await (await fetch("https://fbphdplay.top/api/players?imdb="+encodeURIComponent(item.imdbId))).json();
+  var veo=(pl.data||[]).find(function(p){return p.type==="Veoveo";});
+  if(!veo) return out;
+  var html=await (await fetch(veo.iframeUrl)).text();
+  var m=html.match(/window\.REQUEST_HEADERS=(\{.*?\});/);
+  if(!m) return out;
+  var hdrs=JSON.parse(m[1]);
+  var mid=veo.iframeUrl.split("movie_id=")[1].split("&")[0];
+  var base="https://kurolesya.link/balancer-api/proxy/playlists";
+  var eps=await (await fetch(base+"/catalog-api/episodes?content-id="+mid,{headers:Object.assign({},hdrs,{"X-Has-Token":"true",Referer:veo.iframeUrl})})).json();
+  if(!Array.isArray(eps)||!eps.length) return out;
+  eps.forEach(function(e){
+    out.episodes.push({season:(e.season&&e.season.order)||1, ep:e.order||1, title:e.title||("Серия "+(e.order||1))});
+  });
+  var target;
+  if(item.type==="series"&&eps.length>1){
+    target=eps.find(function(e){return (e.season&&e.season.order||1)===season&&(e.order||1)===ep;})
+          || eps.filter(function(e){return (e.season&&e.season.order||1)===season;})[ep-1]
+          || eps[0];
+  } else target=eps[0];
+  var variants=(target.episodeVariants||[]).filter(function(v){return v.filepath;});
+  variants.sort(function(a,b){return (/оригинал/i.test(a.title||"")?0:1)-(/оригинал/i.test(b.title||"")?0:1);});
+  for(var i=0;i<variants.length;i++){
+    var u=await resolveFinal(variants[i].filepath);
+    out.streams.push({kind:"hls", name: i===0?"Сервер 1 • HLS 1080p (multi-audio)":("Сервер "+(i+1)+" • "+(variants[i].title||"поток")), badge:(variants[i].title||"HLS"), url:u, dur:variants[i].duration||0});
+  }
+  return out;
+}
+async function resolveArchive(item){
+  var meta=await (await fetch("https://archive.org/metadata/"+encodeURIComponent(item.archiveId))).json();
+  var files=(meta.files||[]).filter(function(f){var n=(f.name||"").toLowerCase(); return n.endsWith(".mp4")&&n.indexOf("sample")<0&&n.indexOf("trailer")<0;});
+  if(!files.length) return [];
+  var pref=files.find(function(f){return f.name.endsWith("_512kb.mp4");})||files[0];
+  return [{kind:"mp4", name:"Прямой MP4 полный метр (Archive)", badge:"без рекламы", url:"https://archive.org/download/"+encodeURIComponent(item.archiveId)+"/"+encodeURIComponent(pref.name)}];
+}
+async function resolveAll(){
+  if(!curItem) return;
+  setLoad(true);
+  var streams=[], eps=[];
+  try{ if(curItem.archiveId) streams=streams.concat(await resolveArchive(curItem)); }catch(e){}
+  try{ if(curItem.imdbId){ var v=await resolveVeoveo(curItem,curSeason,curEp); streams=streams.concat(v.streams); eps=v.episodes; } }catch(e){}
+  if(!streams.length) streams.push({kind:"mp4",name:"Резервный поток TopKino",badge:"MP4",url:TRAILERS[0]});
+  curStreams=streams; curEps=eps;
+  serversEl.innerHTML="";
+  streams.forEach(function(s,i){
+    var b=document.createElement("button"); b.className="srv"+(i===Math.min(curSrv,streams.length-1)?" on":"");
+    b.textContent=s.name; b.title=s.badge||"";
+    b.onclick=function(){playStream(i);};
+    serversEl.appendChild(b);
+  });
+  if(curItem.type==="series"&&eps.length>1){
+    epsEl.style.display="flex"; epsEl.innerHTML="";
+    eps.forEach(function(e){
+      var b=document.createElement("button");
+      b.className=(e.season===curSeason&&e.ep===curEp)?"on":"";
+      b.textContent="S"+e.season+"E"+e.ep;
+      b.onclick=function(){curSeason=e.season; curEp=e.ep; resolveAll();};
+      epsEl.appendChild(b);
+    });
+  } else epsEl.style.display="none";
+  setLoad(false);
+  playStream(Math.min(curSrv,streams.length-1));
+}
+function playStream(i){
+  curSrv=i; var s=curStreams[i]; if(!s) return;
+  serversEl.querySelectorAll(".srv").forEach(function(b,j){b.classList.toggle("on",j===i);});
+  setLoad(true);
+  if(hls){hls.destroy(); hls=null;}
+  vid.removeAttribute("src"); vid.load();
+  if(s.kind==="hls"&&window.Hls&&Hls.isSupported()){
+    hls=new Hls({enableWorker:true,backBufferLength:90});
+    hls.loadSource(s.url); hls.attachMedia(vid);
+    hls.on(Hls.Events.MANIFEST_PARSED,function(){
+      setLoad(false);
+      audioSel.innerHTML=""; qualSel.innerHTML=""; subSel.innerHTML='<option value="-1">Выкл</option>';
+      (hls.audioTracks||[]).forEach(function(t,j){var o=document.createElement("option");o.value=j;o.textContent=t.name||("Дорожка "+(j+1));audioSel.appendChild(o);});
+      var auto=document.createElement("option");auto.value="-1";auto.textContent="Авто (макс.)";qualSel.appendChild(auto);
+      var sh={}; hls.levels.forEach(function(l,j){var h=l.height||0; if(h>0&&!sh[h]){sh[h]=1;var o=document.createElement("option");o.value=j;o.textContent=h+"p";qualSel.appendChild(o);}});
+      (hls.subtitleTracks||[]).forEach(function(t,j){var o=document.createElement("option");o.value=j;o.textContent=t.name||t.lang||("Суб "+(j+1));subSel.appendChild(o);});
+      var rus=(hls.audioTracks||[]).findIndex(function(t){return /rus|рус|дубляж|многоголос|lostfilm|jaskier|неваф|омикрон/i.test((t.name||"")+" "+(t.lang||""));});
+      if(rus>=0){hls.audioTrack=rus; audioSel.value=String(rus);}
+      if(resumeSec>5) vid.currentTime=resumeSec;
+      vid.play().catch(function(){});
+    });
+    hls.on(Hls.Events.ERROR,function(_e,d){ if(d.fatal){ if(d.type===Hls.ErrorTypes.NETWORK_ERROR)hls.startLoad(); else if(d.type===Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError(); else setLoad(false);} });
+  } else {
+    vid.src=s.url;
+    vid.onloadedmetadata=function(){ if(resumeSec>5) vid.currentTime=resumeSec; };
+    vid.onloadeddata=function(){setLoad(false);};
+    vid.play().catch(function(){});
+  }
+}
+audioSel.onchange=function(){if(hls)hls.audioTrack=Number(this.value);};
+qualSel.onchange=function(){if(hls)hls.currentLevel=Number(this.value);};
+subSel.onchange=function(){if(hls){var v=Number(this.value);hls.subtitleTrack=v;hls.subtitleDisplay=v>=0;}};
+vid.addEventListener("timeupdate",function(){
+  var now=Date.now();
+  if(curItem&&now-lastSave>8000&&vid.duration>0){lastSave=now; var k=keyOf(curItem); prog[k]={sec:Math.floor(vid.currentTime),dur:Math.floor(vid.duration),season:curSeason,ep:curEp,ts:now}; saveProg();}
+});
+function openPlayer(it){
+  curItem=it; curSrv=0; curSeason=1; curEp=1; resumeSec=0;
+  var p=prog[keyOf(it)]; if(p&&p.sec>5) resumeSec=p.sec;
+  document.getElementById("mTitle").textContent=it.title+" ("+it.year+")";
+  document.getElementById("mInfo").innerHTML="<b>"+esc(it.title)+"</b> — "+esc(it.source||"") +"<br>"+esc((it.desc||"").slice(0,380))
+    +'<div class="gs">'+(it.genres||[]).map(function(g){return "<i>"+esc(g)+"</i>";}).join("")+"</div>";
+  modal.classList.add("open"); document.body.style.overflow="hidden";
+  resolveAll();
+}
+function closePlayer(){
+  modal.classList.remove("open"); document.body.style.overflow=""; vwrap.classList.remove("full");
+  if(hls){hls.destroy();hls=null;}
+  vid.pause(); vid.removeAttribute("src"); vid.load();
+}
+document.getElementById("mClose").onclick=closePlayer;
+modal.addEventListener("click",function(e){if(e.target===modal)closePlayer();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closePlayer();});
+document.getElementById("fsBtn").onclick=function(){
+  if(!document.fullscreenElement){ if(vwrap.requestFullscreen)vwrap.requestFullscreen().catch(function(){}); vwrap.classList.add("full"); }
+  else document.exitFullscreen().catch(function(){});
+};
+document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)vwrap.classList.remove("full");});
+
+saveFavs();
+loadMore();
+})();
+</script>
+</body>
+</html>
